@@ -1,0 +1,74 @@
+#pragma once
+
+#include "app/LayerGrid.h"
+#include "app/MidiOutputManager.h"
+#include "app/Theme.h"
+#include "core/Layer.h"
+
+#include <juce_gui_basics/juce_gui_basics.h>
+
+#include <array>
+#include <memory>
+
+namespace strata
+{
+
+/** The whole window: transport/view bar on top, the layer grid in the middle,
+    and an inspector for the selected layer's MIDI destination at the bottom. */
+class MainComponent final : public juce::Component,
+                            private juce::Timer
+{
+public:
+    static constexpr std::size_t numDefaultLayers = 8;
+
+    MainComponent();
+    ~MainComponent() override;
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    void applyTheme (const Theme& newTheme);
+    void updateVisibleLayers();
+    void selectLayer (std::size_t layerIndex);
+    void refreshOutputChoices();
+    void refreshInspector();
+    void togglePreviewPlayback();
+    void timerCallback() override;
+
+    [[nodiscard]] Layer& selectedLayer() { return song.layers[selectedLayerIndex]; }
+
+    Song song;
+    MidiOutputManager midiOutputs;
+    std::vector<MidiOutputManager::Port> outputChoices;
+
+    Theme theme = Theme::night();
+    juce::LookAndFeel_V4 lookAndFeel;
+
+    // Top bar
+    juce::Label titleLabel { {}, "STRATA" };
+    juce::TextButton playButton { "Play" };
+    juce::Label tempoLabel;
+    juce::Label viewLabel { {}, "Show" };
+    juce::TextButton showAllButton { "All" };
+    std::array<juce::TextButton, numDefaultLayers> layerToggles;
+    juce::TextButton themeButton;
+    juce::TextButton panicButton { "Panic" };
+
+    LayerGrid grid { song };
+
+    // Bottom inspector
+    juce::Label inspectorTitle;
+    juce::Label outputLabel { {}, "Output" };
+    juce::ComboBox outputBox;
+    juce::Label channelLabel { {}, "Channel" };
+    juce::ComboBox channelBox;
+    juce::TextButton testNoteButton { "Test note" };
+
+    std::size_t selectedLayerIndex = 0;
+    int previewStep = 0;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
+};
+
+} // namespace strata
