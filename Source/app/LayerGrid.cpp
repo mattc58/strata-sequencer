@@ -115,7 +115,6 @@ void LayerGrid::paint (juce::Graphics& g)
         const auto layerIndex = shownLayers[row];
         const auto& layer = song.layers[layerIndex];
         const auto colour = theme.layerColour (layerIndex);
-        juce::Colour tmpColour = colour;
         const auto bounds = rowBounds (row);
         const bool isSelected = selectedLayer == layerIndex;
 
@@ -132,7 +131,6 @@ void LayerGrid::paint (juce::Graphics& g)
         g.setFont (juce::FontOptions (lineHeight * 0.9f, juce::Font::bold));
         g.drawText (juce::String (layer.name), text.removeFromTop (lineHeight), juce::Justification::centredLeft);
         g.setColour (theme.textDim);
-        tmpColour = theme.textDim;
         g.setFont (juce::FontOptions (lineHeight * 0.75f));
         g.drawText (modeName (layer.mode), text.removeFromTop (lineHeight), juce::Justification::centredLeft);
         if (describeDestination)
@@ -141,7 +139,6 @@ void LayerGrid::paint (juce::Graphics& g)
         if (isSelected)
         {
             g.setColour (colour);
-            tmpColour = colour;
             g.drawRoundedRectangle (bounds.withWidth (headerWidth - cellGap).reduced (0.5f, cellGap * 0.5f), 6.0f, 1.5f);
         }
 
@@ -154,13 +151,14 @@ void LayerGrid::paint (juce::Graphics& g)
             const auto noteName = note.has_value() ? juce::MidiMessage::getMidiNoteName(*note, true,
                 true, 2) : "";
 
-            g.setColour (on ? (layer.muted ? colour.withAlpha (0.35f) : colour)
-                            : (step % 4 == 0 ? theme.cellOffBeat : theme.cellOff));
-            g.fillRoundedRectangle (cell, 4.0f);
+            const auto fill = on ? (layer.muted ? colour.withAlpha(0.35f) : colour)
+    : (step % 4 == 0) ? theme.cellOffBeat : theme.cellOff;
 
-            g.setColour(theme.text);
+            g.setColour (fill);
+            g.fillRoundedRectangle (cell, 4.0f);
+            
+            g.setColour(fill.contrasting());
             g.drawText(noteName, cell, juce::Justification::centred);
-            g.setColour (tmpColour);
 
             if (playheadStep && *playheadStep % layer.lengthInSteps == step)
             {
@@ -232,7 +230,8 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
             noteSelector.showMenuAsync(juce::PopupMenu::Options(), [this, layerIndex, step] (int result)
             {
-                setCellNote(layerIndex, step, result - 1);
+                if (result != 0)
+                    setCellNote(layerIndex, step, 60 + (result - 1));
             });
         }
     }

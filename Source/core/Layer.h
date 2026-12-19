@@ -23,7 +23,7 @@ namespace strata
     struct Step
     {
         bool enabled = false;
-        std::optional<int> note; // Middle C
+        std::optional<int> note;
     };
 
     struct Layer
