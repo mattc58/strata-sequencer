@@ -70,7 +70,11 @@ void LayerGrid::setCell (std::size_t layerIndex, int step, bool on)
 
 void LayerGrid::setCellNote(std::size_t layerIndex, int step, int note)
 {
-    song.layers[layerIndex].steps[step].note = note;
+    DBG("note=" << note);
+    if (note == -1)
+        song.layers[layerIndex].steps[step].note.reset();
+    else
+        song.layers[layerIndex].steps[step].note = note;
     repaint();
 }
 
@@ -156,7 +160,7 @@ void LayerGrid::paint (juce::Graphics& g)
 
             g.setColour (fill);
             g.fillRoundedRectangle (cell, 4.0f);
-            
+
             g.setColour(fill.contrasting());
             g.drawText(noteName, cell, juce::Justification::centred);
 
@@ -212,6 +216,7 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
         {
             // show the note selector
             juce::PopupMenu noteSelector;
+            noteSelector.addItem(-1, "<empty>");
             noteSelector.addItem(1, "C");
             noteSelector.addItem(2, "C#");
             noteSelector.addItem(3, "D");
@@ -230,7 +235,11 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
             noteSelector.showMenuAsync(juce::PopupMenu::Options(), [this, layerIndex, step] (int result)
             {
-                if (result != 0)
+                if (result == 0)
+                    return;
+                if (result == -1)
+                    setCellNote(layerIndex, step, result);
+                else
                     setCellNote(layerIndex, step, 60 + (result - 1));
             });
         }
