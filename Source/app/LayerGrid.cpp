@@ -188,6 +188,7 @@ std::optional<LayerGrid::Hit> LayerGrid::findHit (juce::Point<float> position) c
 void LayerGrid::mouseDown (const juce::MouseEvent& e)
 {
     const auto hit = findHit (e.position);
+
     if (! hit)
         return;
 
@@ -196,16 +197,22 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
     if (hit->step)
     {
-        dragPaintValue = ! cellIsOn (hit->layerIndex, *hit->step);
-        setCell (hit->layerIndex, *hit->step, dragPaintValue);
+        if (e.mods.isPopupMenu())
+        {
+            dragPaintValue = ! cellIsOn (hit->layerIndex, *hit->step);
+            setCell (hit->layerIndex, *hit->step, dragPaintValue);
+        }
     }
 }
 
 void LayerGrid::mouseDrag (const juce::MouseEvent& e)
 {
     // Dragging "paints" the value chosen on mouse-down, like most step sequencers.
-    if (const auto hit = findHit (e.position); hit && hit->step)
-        setCell (hit->layerIndex, *hit->step, dragPaintValue);
+    if (e.mods.isPopupMenu())
+    {
+        if (const auto hit = findHit(e.position); hit && hit->step)
+            setCell(hit->layerIndex, *hit->step, dragPaintValue);
+    }
 }
 
 } // namespace strata
