@@ -18,6 +18,7 @@ MainComponent::MainComponent()
         layer.name = "Layer " + std::to_string (i + 1);
         layer.destination = { defaultPort, static_cast<int> (i) + 1 };
         layer.mode = modes[i % modes.size()];
+        
         song.layers.push_back (std::move (layer));
     }
 

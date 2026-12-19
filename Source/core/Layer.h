@@ -12,39 +12,48 @@
 namespace strata
 {
 
-enum class LayerModeKind
-{
-    Standard,   // one note (mono) or several (poly) per cell
-    Chord,      // whole chords per cell, e.g. C maj
-    Arpeggio,   // arpeggiates its own notes or another (chord) layer
-    Generative  // algorithmic
-};
+    enum class LayerModeKind
+    {
+        Standard,   // one note (mono) or several (poly) per cell
+        Chord,      // whole chords per cell, e.g. C maj
+        Arpeggio,   // arpeggiates its own notes or another (chord) layer
+        Generative  // algorithmic
+    };
 
-struct Layer
-{
-    std::string name;
-    MidiDestination destination;
-    LayerModeKind mode = LayerModeKind::Standard;
+    struct Step
+    {
+        bool enabled = false;
+        std::optional<int> note; // Middle C
+    };
 
-    int lengthInSteps = 16;
-    Tick ticksPerStep = kTicksPerQuarter / 4; // 16th notes
+    struct Layer
+    {
+        std::string name;
+        MidiDestination destination;
+        LayerModeKind mode = LayerModeKind::Standard;
 
-    bool muted = false;
+        int lengthInSteps = 16;
+        Tick ticksPerStep = kTicksPerQuarter / 4; // 16th notes
 
-    // TODO(Matt): the actual step content. Some questions worth deciding first:
-    //  - One Step type for all modes (notes + velocity + gate + probability…),
-    //    or a std::variant of per-mode step types?
-    //  - Do steps hold absolute MIDI notes or scale degrees (so changing the
-    //    song's scale re-voices everything)?
-    //  - Where do per-mode settings live (arp rate/pattern, generator seed)?
-};
+        bool muted = false;
 
-struct Song
-{
-    double bpm = 120.0;
-    std::vector<Layer> layers;
-    // TODO(Matt): song-level scale/key, swing, and how layers combine
-    // into sections or a song arrangement.
-};
+        // TODO(Matt): the actual step content. Some questions worth deciding first:
+        //  - One Step type for all modes (notes + velocity + gate + probability…),
+        //    or a std::variant of per-mode step types?
+        //  - Do steps hold absolute MIDI notes or scale degrees (so changing the
+        //    song's scale re-voices everything)?
+        //  - Where do per-mode settings live (arp rate/pattern, generator seed)?
+        std::vector<Step> steps;
+
+        Layer() : steps(static_cast<std::size_t> (lengthInSteps)) {}
+    };
+
+    struct Song
+    {
+        double bpm = 120.0;
+        std::vector<Layer> layers;
+        // TODO(Matt): song-level scale/key, swing, and how layers combine
+        // into sections or a song arrangement.
+    };
 
 } // namespace strata
