@@ -20,7 +20,7 @@ namespace strata
 class LayerGrid final : public juce::Component
 {
 public:
-    explicit LayerGrid (const Song& song);
+    explicit LayerGrid (Song& song);
 
     void setTheme (const Theme& newTheme);
 
@@ -53,19 +53,18 @@ private:
     [[nodiscard]] juce::Rectangle<float> rowBounds (std::size_t row) const;
     [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, int step) const;
     [[nodiscard]] int maxSteps() const;
-    void syncPlaceholderCells();
     [[nodiscard]] bool cellIsOn (std::size_t layerIndex, int step) const;
     void setCell (std::size_t layerIndex, int step, bool on);
+    void setCellNote (std::size_t layerIndex, int step, std::optional<int> note);
 
-    const Song& song;
+
+    Song& song;
     Theme theme = Theme::night();
 
     std::vector<std::size_t> shownLayers;
     std::optional<std::size_t> selectedLayer;
     std::optional<int> playheadStep;
 
-    // TODO: placeholder until Layer has step data (Matt's model).
-    std::vector<std::vector<bool>> placeholderCells;
     bool dragPaintValue = true;
 
     static constexpr float headerWidth = 168.0f;

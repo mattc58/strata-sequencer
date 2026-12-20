@@ -6,6 +6,7 @@
 
 #include "core/Types.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,12 @@ enum class LayerModeKind
     Chord,      // whole chords per cell, e.g. C maj
     Arpeggio,   // arpeggiates its own notes or another (chord) layer
     Generative  // algorithmic
+};
+
+struct Step
+{
+    bool enabled = false;
+    std::optional<int> note;
 };
 
 struct Layer
@@ -37,6 +44,9 @@ struct Layer
     //  - Do steps hold absolute MIDI notes or scale degrees (so changing the
     //    song's scale re-voices everything)?
     //  - Where do per-mode settings live (arp rate/pattern, generator seed)?
+    std::vector<Step> steps;
+
+    Layer() : steps(static_cast<std::size_t> (lengthInSteps)) {}
 };
 
 struct Song

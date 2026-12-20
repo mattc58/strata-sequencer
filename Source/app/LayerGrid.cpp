@@ -1,6 +1,7 @@
 #include "app/LayerGrid.h"
 
 #include <algorithm>
+#include <juce_audio_basics/juce_audio_basics.h>
 
 namespace strata
 {
@@ -20,10 +21,9 @@ namespace
     }
 } // namespace
 
-LayerGrid::LayerGrid (const Song& s) : song (s)
+LayerGrid::LayerGrid (Song& s) : song (s)
 {
     setOpaque (true);
-    syncPlaceholderCells();
 }
 
 void LayerGrid::setTheme (const Theme& newTheme)
@@ -35,7 +35,6 @@ void LayerGrid::setTheme (const Theme& newTheme)
 void LayerGrid::setVisibleLayers (std::vector<std::size_t> layerIndices)
 {
     shownLayers = std::move (layerIndices);
-    syncPlaceholderCells(); // the song may have gained layers
     repaint();
 }
 
@@ -54,26 +53,24 @@ void LayerGrid::setPlayheadStep (std::optional<int> step)
     }
 }
 
-void LayerGrid::syncPlaceholderCells()
-{
-    placeholderCells.resize (song.layers.size());
-    for (std::size_t i = 0; i < song.layers.size(); ++i)
-        placeholderCells[i].resize (static_cast<std::size_t> (song.layers[i].lengthInSteps), false);
-}
-
 bool LayerGrid::cellIsOn (std::size_t layerIndex, int step) const
 {
-    return placeholderCells[layerIndex][static_cast<std::size_t> (step)];
+    return song.layers[layerIndex].steps[step].enabled;
 }
 
 void LayerGrid::setCell (std::size_t layerIndex, int step, bool on)
 {
-    // TODO: route edits into the Song once Layer has step data (Matt's model).
     if (cellIsOn (layerIndex, step) != on)
     {
-        placeholderCells[layerIndex][static_cast<std::size_t> (step)] = on;
+        song.layers[layerIndex].steps[step].enabled = on;
         repaint();
     }
+}
+
+void LayerGrid::setCellNote(std::size_t layerIndex, int step, const std::optional<int> note)
+{
+    song.layers[layerIndex].steps[step].note = note;
+    repaint();
 }
 
 int LayerGrid::maxSteps() const
@@ -149,10 +146,18 @@ void LayerGrid::paint (juce::Graphics& g)
         {
             const auto cell = cellBounds (row, step);
             const bool on = cellIsOn (layerIndex, step);
+            const std::optional<int> note = song.layers[layerIndex].steps[step].note;
+            const auto noteName = note.has_value() ? juce::MidiMessage::getMidiNoteName(*note, true,
+                true, 4) : "";
 
-            g.setColour (on ? (layer.muted ? colour.withAlpha (0.35f) : colour)
-                            : (step % 4 == 0 ? theme.cellOffBeat : theme.cellOff));
+            const auto fill = on ? (layer.muted ? colour.withAlpha(0.35f) : colour)
+                : (step % 4 == 0) ? theme.cellOffBeat : theme.cellOff;
+
+            g.setColour (fill);
             g.fillRoundedRectangle (cell, 4.0f);
+
+            g.setColour(fill.contrasting());
+            g.drawText(noteName, cell, juce::Justification::centred);
 
             if (playheadStep && *playheadStep % layer.lengthInSteps == step)
             {
@@ -188,6 +193,7 @@ std::optional<LayerGrid::Hit> LayerGrid::findHit (juce::Point<float> position) c
 void LayerGrid::mouseDown (const juce::MouseEvent& e)
 {
     const auto hit = findHit (e.position);
+
     if (! hit)
         return;
 
@@ -196,16 +202,96 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
     if (hit->step)
     {
-        dragPaintValue = ! cellIsOn (hit->layerIndex, *hit->step);
-        setCell (hit->layerIndex, *hit->step, dragPaintValue);
+        // right-click toggles the cell
+        if (e.mods.isPopupMenu())
+        {
+            dragPaintValue = ! cellIsOn (hit->layerIndex, *hit->step);
+            setCell (hit->layerIndex, *hit->step, dragPaintValue);
+        } else if (e.mods.isLeftButtonDown())
+        {
+            // show the note selector
+            juce::PopupMenu noteSelector;
+            noteSelector.addItem(-1, "<empty>");
+            noteSelector.addSeparator();
+            noteSelector.addItem(1, "C");
+            noteSelector.addItem(2, "C#");
+            noteSelector.addItem(3, "D");
+            noteSelector.addItem(4, "D#");
+            noteSelector.addItem(5, "E");
+            noteSelector.addItem(6, "F");
+            noteSelector.addItem(7, "F#");
+            noteSelector.addItem(8, "G");
+            noteSelector.addItem(9, "G#");
+            noteSelector.addItem(10, "A");
+            noteSelector.addItem(11, "A#");
+            noteSelector.addItem(12, "B");
+
+            juce::PopupMenu octaveSelector;
+            octaveSelector.addItem(1000, "0");
+            octaveSelector.addItem(1001, "1");
+            octaveSelector.addItem(1002, "2");
+            octaveSelector.addItem(1003, "3");
+            octaveSelector.addItem(1004, "4");
+            octaveSelector.addItem(1005, "5");
+            octaveSelector.addItem(1006, "6");
+            octaveSelector.addItem(1007, "7");
+            octaveSelector.addItem(1008, "8");
+
+            noteSelector.addSeparator();
+            noteSelector.addSubMenu("Octave", octaveSelector);
+
+            const auto layerIndex = hit->layerIndex;
+            const auto step = *hit->step;
+            auto currentNote = song.layers[layerIndex].steps[step].note;
+
+            auto options = juce::PopupMenu::Options();
+            if (song.layers[layerIndex].steps[step].note.has_value())
+            {
+                auto selectedNoteIndex = (song.layers[layerIndex].steps[step].note.value() % 12) + 1;
+                options = options.withInitiallySelectedItem(selectedNoteIndex);
+            }
+
+            noteSelector.showMenuAsync(options, [this, layerIndex, step, currentNote] (int result)
+            {
+                if (result == 0)
+                    return;
+                if (result == -1)
+                    setCellNote(layerIndex, step, std::nullopt);
+                else
+                {
+                    std::optional<int> newNote;
+                    auto pitchClass = currentNote.has_value() ? currentNote.value() % 12 : 0;
+
+                    // handle an octave change
+                    if (result >= 1000)
+                    {
+                        if (! currentNote.has_value())
+                            pitchClass = 0;
+                        newNote = 12 * (result - 1000 + 1) + pitchClass;
+                    }
+                    else
+                    {
+                        if (currentNote.has_value())
+                            newNote = 12 * (currentNote.value() / 12) + (result - 1);
+                        else
+                            newNote = 60 + (result - 1);
+                    }
+
+                    setCellNote(layerIndex, step, newNote);
+                }
+            });
+        }
     }
 }
 
 void LayerGrid::mouseDrag (const juce::MouseEvent& e)
 {
     // Dragging "paints" the value chosen on mouse-down, like most step sequencers.
-    if (const auto hit = findHit (e.position); hit && hit->step)
-        setCell (hit->layerIndex, *hit->step, dragPaintValue);
+    if (e.mods.isPopupMenu())
+    {
+        if (const auto hit = findHit(e.position); hit && hit->step)
+            setCell(hit->layerIndex, *hit->step, dragPaintValue);
+    }
 }
 
 } // namespace strata
