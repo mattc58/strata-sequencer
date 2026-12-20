@@ -1,8 +1,7 @@
 #include "app/LayerGrid.h"
 
 #include <algorithm>
-
-#include "juce_audio_basics/midi/juce_MidiMessage.h"
+#include <juce_audio_basics/juce_audio_basics.h>
 
 namespace strata
 {
@@ -68,13 +67,9 @@ void LayerGrid::setCell (std::size_t layerIndex, int step, bool on)
     }
 }
 
-void LayerGrid::setCellNote(std::size_t layerIndex, int step, int note)
+void LayerGrid::setCellNote(std::size_t layerIndex, int step, const std::optional<int> note)
 {
-    DBG("note=" << note);
-    if (note == -1)
-        song.layers[layerIndex].steps[step].note.reset();
-    else
-        song.layers[layerIndex].steps[step].note = note;
+    song.layers[layerIndex].steps[step].note = note;
     repaint();
 }
 
@@ -153,10 +148,10 @@ void LayerGrid::paint (juce::Graphics& g)
             const bool on = cellIsOn (layerIndex, step);
             const std::optional<int> note = song.layers[layerIndex].steps[step].note;
             const auto noteName = note.has_value() ? juce::MidiMessage::getMidiNoteName(*note, true,
-                true, 2) : "";
+                true, 4) : "";
 
             const auto fill = on ? (layer.muted ? colour.withAlpha(0.35f) : colour)
-    : (step % 4 == 0) ? theme.cellOffBeat : theme.cellOff;
+                : (step % 4 == 0) ? theme.cellOffBeat : theme.cellOff;
 
             g.setColour (fill);
             g.fillRoundedRectangle (cell, 4.0f);
@@ -217,6 +212,7 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
             // show the note selector
             juce::PopupMenu noteSelector;
             noteSelector.addItem(-1, "<empty>");
+            noteSelector.addSeparator();
             noteSelector.addItem(1, "C");
             noteSelector.addItem(2, "C#");
             noteSelector.addItem(3, "D");
@@ -230,17 +226,56 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
             noteSelector.addItem(11, "A#");
             noteSelector.addItem(12, "B");
 
+            juce::PopupMenu octaveSelector;
+            octaveSelector.addItem(1000, "0");
+            octaveSelector.addItem(1001, "1");
+            octaveSelector.addItem(1002, "2");
+            octaveSelector.addItem(1003, "3");
+            octaveSelector.addItem(1004, "4");
+            octaveSelector.addItem(1005, "5");
+            octaveSelector.addItem(1006, "6");
+            octaveSelector.addItem(1007, "7");
+            octaveSelector.addItem(1008, "8");
+
+            noteSelector.addSeparator();
+            noteSelector.addSubMenu("Octave", octaveSelector);
+
             const auto layerIndex = hit->layerIndex;
             const auto step = *hit->step;
+            auto currentNote = song.layers[layerIndex].steps[step].note;
+            auto selectedNoteIndex = 0;
 
-            noteSelector.showMenuAsync(juce::PopupMenu::Options(), [this, layerIndex, step] (int result)
+            auto options = juce::PopupMenu::Options();
+            if (song.layers[layerIndex].steps[step].note.has_value())
+            {
+                selectedNoteIndex = (song.layers[layerIndex].steps[step].note.value() % 60) + 1;
+                options = options.withInitiallySelectedItem(selectedNoteIndex);
+            }
+
+            noteSelector.showMenuAsync(options, [this, layerIndex, step, currentNote] (int result)
             {
                 if (result == 0)
                     return;
                 if (result == -1)
-                    setCellNote(layerIndex, step, result);
+                    setCellNote(layerIndex, step, std::nullopt);
                 else
-                    setCellNote(layerIndex, step, 60 + (result - 1));
+                {
+                    DBG("selected result=" << result);
+
+                    std::optional<int> newNote;
+
+                    // handle an octave change
+                    if (result >= 1000)
+                    {
+                        if (! currentNote.has_value())
+                            return;
+                        newNote =( 12 * (result - 1000 - 4)) + currentNote.value();
+                    } else
+                        newNote = 60 + (result - 1);
+
+                    DBG("newNote=" << newNote.value());
+                    setCellNote(layerIndex, step, newNote);
+                }
             });
         }
     }

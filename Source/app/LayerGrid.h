@@ -55,7 +55,7 @@ private:
     [[nodiscard]] int maxSteps() const;
     [[nodiscard]] bool cellIsOn (std::size_t layerIndex, int step) const;
     void setCell (std::size_t layerIndex, int step, bool on);
-    void setCellNote (std::size_t layerIndex, int step, int note);
+    void setCellNote (std::size_t layerIndex, int step, std::optional<int> note);
 
 
     Song& song;

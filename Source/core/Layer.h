@@ -6,6 +6,7 @@
 
 #include "core/Types.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
