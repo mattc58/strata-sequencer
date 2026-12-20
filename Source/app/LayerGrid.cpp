@@ -260,13 +260,13 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                 else
                 {
                     std::optional<int> newNote;
-                    auto pitchClass = currentNote.has_value() ? currentNote.value() % 12 : 1;
+                    auto pitchClass = currentNote.has_value() ? currentNote.value() % 12 : 0;
 
                     // handle an octave change
                     if (result >= 1000)
                     {
                         if (! currentNote.has_value())
-                            return;
+                            pitchClass = 0;
                         newNote = 12 * (result - 1000 + 1) + pitchClass;
                     }
                     else
@@ -277,7 +277,6 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                             newNote = 60 + (result - 1);
                     }
 
-                    DBG("newNote=" << newNote.value());
                     setCellNote(layerIndex, step, newNote);
                 }
             });
