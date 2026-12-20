@@ -243,12 +243,11 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
             const auto layerIndex = hit->layerIndex;
             const auto step = *hit->step;
             auto currentNote = song.layers[layerIndex].steps[step].note;
-            auto selectedNoteIndex = 0;
 
             auto options = juce::PopupMenu::Options();
             if (song.layers[layerIndex].steps[step].note.has_value())
             {
-                selectedNoteIndex = (song.layers[layerIndex].steps[step].note.value() % 60) + 1;
+                auto selectedNoteIndex = (song.layers[layerIndex].steps[step].note.value() % 12) + 1;
                 options = options.withInitiallySelectedItem(selectedNoteIndex);
             }
 
@@ -260,18 +259,23 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                     setCellNote(layerIndex, step, std::nullopt);
                 else
                 {
-                    DBG("selected result=" << result);
-
                     std::optional<int> newNote;
+                    auto pitchClass = currentNote.has_value() ? currentNote.value() % 12 : 1;
 
                     // handle an octave change
                     if (result >= 1000)
                     {
                         if (! currentNote.has_value())
                             return;
-                        newNote =( 12 * (result - 1000 - 4)) + currentNote.value();
-                    } else
-                        newNote = 60 + (result - 1);
+                        newNote = 12 * (result - 1000 + 1) + pitchClass;
+                    }
+                    else
+                    {
+                        if (currentNote.has_value())
+                            newNote = 12 * (currentNote.value() / 12) + (result - 1);
+                        else
+                            newNote = 60 + (result - 1);
+                    }
 
                     DBG("newNote=" << newNote.value());
                     setCellNote(layerIndex, step, newNote);
