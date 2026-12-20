@@ -1,0 +1,70 @@
+# Strata code style: JUCE-like. CLion picks this file up automatically
+# (status bar shows "ClangFormat"), as do most other editors.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+# 0 = respect the line breaks you choose instead of re-wrapping (JUCE does the same).
+ColumnLimit: 0
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Allman braces everywhere, including multi-line lambdas.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: true
+  BeforeWhile: false
+  IndentBraces: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false
+NamespaceIndentation: Inner # top-level namespace flat, nested (e.g. anonymous) indented
+FixNamespaceComments: true
+IndentCaseLabels: true
+AccessModifierOffset: -4
+
+# JUCE-style space before call/declaration parentheses: foo (bar), not foo(bar).
+# Empty parens stay tight: foo().
+SpaceBeforeParens: NonEmptyParentheses
+SpaceBeforeCpp11BracedList: true
+Cpp11BracedListStyle: false
+SpaceAfterCStyleCast: false
+SpaceAfterLogicalNot: true # JUCE style: if (! ready)
+SpaceAfterTemplateKeyword: false
+PointerAlignment: Left
+
+AllowShortFunctionsOnASingleLine: All
+AllowShortLambdasOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: true
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+AlwaysBreakTemplateDeclarations: Yes
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: CurrentLine
+BinPackArguments: true
+BinPackParameters: true
+AlignAfterOpenBracket: Align
+BreakBeforeBinaryOperators: NonAssignment
+AlignConsecutiveAssignments: None
+AlignTrailingComments: true
+LambdaBodyIndentation: Signature
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 1
+SortIncludes: Never
+ReflowComments: false
+...
