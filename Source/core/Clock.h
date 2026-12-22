@@ -56,6 +56,7 @@ private:
     double bpm = 120.0;
     Source clockSource = Source::Internal;
     bool running = false;
+    double startTime = 0.0;
 };
 
 } // namespace strata
