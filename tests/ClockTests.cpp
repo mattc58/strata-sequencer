@@ -42,5 +42,6 @@ TEST_CASE ("Internal clock maps seconds to ticks at the set tempo", "[.][matt][c
 
     CHECK (clock.ticksAt (100.0) == 0);
     CHECK (clock.ticksAt (100.5) == strata::kTicksPerQuarter); // one beat at 120 bpm
+    CHECK (clock.secondsAt (240) == Catch::Approx (100.125).epsilon (1e-6));
     CHECK (clock.secondsAt (strata::kTicksPerQuarter * 4) == Catch::Approx (102.0));
 }

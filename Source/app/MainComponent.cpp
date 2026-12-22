@@ -27,7 +27,8 @@ MainComponent::MainComponent()
 
     playButton.setClickingTogglesState (true);
     playButton.setTooltip ("Preview only: animates the playhead. The engine is not wired up yet.");
-    playButton.onClick = [this] { togglePreviewPlayback(); };
+    playButton.onClick = [this]
+    { togglePreviewPlayback(); };
     addAndMakeVisible (playButton);
 
     tempoLabel.setText (juce::String (song.bpm, 0) + " BPM", juce::dontSendNotification);
@@ -48,24 +49,28 @@ MainComponent::MainComponent()
         toggle.setButtonText (juce::String (i + 1));
         toggle.setClickingTogglesState (true);
         toggle.setToggleState (true, juce::dontSendNotification);
-        toggle.onClick = [this] { updateVisibleLayers(); };
+        toggle.onClick = [this]
+        { updateVisibleLayers(); };
         addAndMakeVisible (toggle);
     }
 
-    themeButton.onClick = [this] { applyTheme (theme.name == "Night" ? Theme::paper() : Theme::night()); };
+    themeButton.onClick = [this]
+    { applyTheme (theme.name == "Night" ? Theme::paper() : Theme::night()); };
     addAndMakeVisible (themeButton);
 
     panicButton.setTooltip ("Send All Notes Off on every channel of every open output");
-    panicButton.onClick = [this] { midiOutputs.panic(); };
+    panicButton.onClick = [this]
+    { midiOutputs.panic(); };
     addAndMakeVisible (panicButton);
 
     // --- Grid --------------------------------------------------------------
     grid.describeDestination = [this] (const Layer& layer)
     {
         return midiOutputs.displayName (juce::String (layer.destination.portId))
-             + "  ·  ch " + juce::String (layer.destination.channel);
+               + "  ·  ch " + juce::String (layer.destination.channel);
     };
-    grid.onLayerSelected = [this] (std::size_t index) { selectLayer (index); };
+    grid.onLayerSelected = [this] (std::size_t index)
+    { selectLayer (index); };
     addAndMakeVisible (grid);
 
     // --- Inspector ---------------------------------------------------------
@@ -94,7 +99,8 @@ MainComponent::MainComponent()
         selectedLayer().destination.channel = channelBox.getSelectedId();
         grid.repaint();
     };
-    testNoteButton.onClick = [this] { midiOutputs.sendTestNote (selectedLayer().destination); };
+    testNoteButton.onClick = [this]
+    { midiOutputs.sendTestNote (selectedLayer().destination); };
 
     midiOutputs.onPortsChanged = [this]
     {
@@ -191,13 +197,13 @@ void MainComponent::togglePreviewPlayback()
         playButton.setButtonText ("Stop");
         grid.setPlayheadStep (previewStep);
 
-        playbackEngine.startTimer(1);
+        playbackEngine.start (song.bpm);
     }
     else
     {
         stopTimer();
 
-        playbackEngine.stopTimer();
+        playbackEngine.stop();
 
         playButton.setButtonText ("Play");
         grid.setPlayheadStep (std::nullopt);
