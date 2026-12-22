@@ -39,9 +39,9 @@ private:
 
     [[nodiscard]] Layer& selectedLayer() { return song.layers[selectedLayerIndex]; }
 
-    PlaybackEngine playbackEngine;
     Song song;
     MidiOutputManager midiOutputs;
+    PlaybackEngine playbackEngine;
     std::vector<MidiOutputManager::Port> outputChoices;
 
     Theme theme = Theme::night();

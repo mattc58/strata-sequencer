@@ -191,16 +191,13 @@ void MainComponent::togglePreviewPlayback()
         playButton.setButtonText ("Stop");
         grid.setPlayheadStep (previewStep);
 
-        if (playbackEngine.isTimerRunning())
-            playbackEngine.stopTimer();
         playbackEngine.startTimer(1);
     }
     else
     {
         stopTimer();
 
-        if (playbackEngine.isTimerRunning())
-            playbackEngine.stopTimer();
+        playbackEngine.stopTimer();
 
         playButton.setButtonText ("Play");
         grid.setPlayheadStep (std::nullopt);
