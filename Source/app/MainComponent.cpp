@@ -27,16 +27,14 @@ MainComponent::MainComponent()
 
     playButton.setClickingTogglesState (true);
     playButton.setTooltip ("Preview only: animates the playhead. The engine is not wired up yet.");
-    playButton.onClick = [this]
-    { togglePreviewPlayback(); };
+    playButton.onClick = [this] { togglePreviewPlayback(); };
     addAndMakeVisible (playButton);
 
     tempoLabel.setText (juce::String (song.bpm, 0) + " BPM", juce::dontSendNotification);
     addAndMakeVisible (tempoLabel);
 
     addAndMakeVisible (viewLabel);
-    showAllButton.onClick = [this]
-    {
+    showAllButton.onClick = [this] {
         for (auto& toggle : layerToggles)
             toggle.setToggleState (true, juce::dontSendNotification);
         updateVisibleLayers();
@@ -49,28 +47,23 @@ MainComponent::MainComponent()
         toggle.setButtonText (juce::String (i + 1));
         toggle.setClickingTogglesState (true);
         toggle.setToggleState (true, juce::dontSendNotification);
-        toggle.onClick = [this]
-        { updateVisibleLayers(); };
+        toggle.onClick = [this] { updateVisibleLayers(); };
         addAndMakeVisible (toggle);
     }
 
-    themeButton.onClick = [this]
-    { applyTheme (theme.name == "Night" ? Theme::paper() : Theme::night()); };
+    themeButton.onClick = [this] { applyTheme (theme.name == "Night" ? Theme::paper() : Theme::night()); };
     addAndMakeVisible (themeButton);
 
     panicButton.setTooltip ("Send All Notes Off on every channel of every open output");
-    panicButton.onClick = [this]
-    { midiOutputs.panic(); };
+    panicButton.onClick = [this] { midiOutputs.panic(); };
     addAndMakeVisible (panicButton);
 
     // --- Grid --------------------------------------------------------------
-    grid.describeDestination = [this] (const Layer& layer)
-    {
+    grid.describeDestination = [this] (const Layer& layer) {
         return midiOutputs.displayName (juce::String (layer.destination.portId))
                + "  ·  ch " + juce::String (layer.destination.channel);
     };
-    grid.onLayerSelected = [this] (std::size_t index)
-    { selectLayer (index); };
+    grid.onLayerSelected = [this] (std::size_t index) { selectLayer (index); };
     addAndMakeVisible (grid);
 
     // --- Inspector ---------------------------------------------------------
@@ -85,8 +78,7 @@ MainComponent::MainComponent()
     for (int channel = 1; channel <= 16; ++channel)
         channelBox.addItem (juce::String (channel), channel);
 
-    outputBox.onChange = [this]
-    {
+    outputBox.onChange = [this] {
         const auto index = outputBox.getSelectedItemIndex();
         if (index >= 0 && static_cast<std::size_t> (index) < outputChoices.size())
         {
@@ -94,16 +86,13 @@ MainComponent::MainComponent()
             grid.repaint();
         }
     };
-    channelBox.onChange = [this]
-    {
+    channelBox.onChange = [this] {
         selectedLayer().destination.channel = channelBox.getSelectedId();
         grid.repaint();
     };
-    testNoteButton.onClick = [this]
-    { midiOutputs.sendTestNote (selectedLayer().destination); };
+    testNoteButton.onClick = [this] { midiOutputs.sendTestNote (selectedLayer().destination); };
 
-    midiOutputs.onPortsChanged = [this]
-    {
+    midiOutputs.onPortsChanged = [this] {
         refreshOutputChoices();
         grid.repaint();
     };
