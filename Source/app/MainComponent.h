@@ -2,6 +2,7 @@
 
 #include "app/LayerGrid.h"
 #include "app/MidiOutputManager.h"
+#include "app/PlaybackEngine.h"
 #include "app/Theme.h"
 #include "core/Layer.h"
 
@@ -38,6 +39,7 @@ private:
 
     [[nodiscard]] Layer& selectedLayer() { return song.layers[selectedLayerIndex]; }
 
+    PlaybackEngine playbackEngine;
     Song song;
     MidiOutputManager midiOutputs;
     std::vector<MidiOutputManager::Port> outputChoices;
