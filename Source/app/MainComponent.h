@@ -2,6 +2,7 @@
 
 #include "app/LayerGrid.h"
 #include "app/MidiOutputManager.h"
+#include "app/PlaybackEngine.h"
 #include "app/Theme.h"
 #include "core/Layer.h"
 
@@ -40,6 +41,7 @@ private:
 
     Song song;
     MidiOutputManager midiOutputs;
+    PlaybackEngine playbackEngine;
     std::vector<MidiOutputManager::Port> outputChoices;
 
     Theme theme = Theme::night();

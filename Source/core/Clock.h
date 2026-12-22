@@ -31,7 +31,11 @@ namespace strata
 class Clock
 {
 public:
-    enum class Source { Internal, ExternalMidi };
+    enum class Source
+    {
+        Internal,
+        ExternalMidi
+    };
 
     void setTempo (double bpm);
     [[nodiscard]] double tempo() const noexcept;
@@ -56,6 +60,7 @@ private:
     double bpm = 120.0;
     Source clockSource = Source::Internal;
     bool running = false;
+    double startTime = 0.0;
 };
 
 } // namespace strata
