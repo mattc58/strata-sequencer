@@ -16,12 +16,14 @@ void PlaybackEngine::start (double bpm)
 {
     clock.setTempo (bpm);
     clock.start (juce::Time::getMillisecondCounterHiRes() / 1000.0);
+    numTimesCalled = 0;
     startTimer (1);
 }
 
 void PlaybackEngine::stop()
 {
     stopTimer();
+    clock.stop();
 }
 
 void PlaybackEngine::hiResTimerCallback()

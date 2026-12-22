@@ -34,7 +34,7 @@ TEST_CASE ("MidiEvent note helpers encode channel and clamp to 7 bits", "[types]
 
 // --- Matt's Clock: hidden until implemented. Run with ./strata_tests "[clock]"
 
-TEST_CASE ("Internal clock maps seconds to ticks at the set tempo", "[.][matt][clock]")
+TEST_CASE ("Internal clock maps seconds to ticks at the set tempo", "[.][clock]")
 {
     strata::Clock clock;
     clock.setTempo (120.0);
