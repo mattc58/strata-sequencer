@@ -9,12 +9,12 @@ void Sequencer::render (const Song& song, TickRange tickRange, std::vector<Sched
     for (Tick tick = tickRange.begin; tick < tickRange.end; tick++)
     {
         // check for pending off-notes
-        for (auto off : pendingOffNotes) {
+        for (const auto& off : pendingOffNotes) {
             if (off.event.tick == tick)
                 events.push_back(off);
         }
         // clean the pending off notes of any we processed
-        std::erase_if(pendingOffNotes, [tick] (ScheduledEvent e) {
+        std::erase_if(pendingOffNotes, [tick] (const ScheduledEvent& e) {
             return e.event.tick == tick;
         });
         for (size_t layerIndex = 0; layerIndex < song.layers.size(); layerIndex++)
@@ -43,6 +43,15 @@ void Sequencer::render (const Song& song, TickRange tickRange, std::vector<Sched
     }
 }
 
-void Sequencer::allNotesOff (const Song&, Tick, std::vector<ScheduledEvent>&) {}
+void Sequencer::allNotesOff (const Song&, Tick tick, std::vector<ScheduledEvent>& events)
+{
+    for (auto noteOffEvent : pendingOffNotes) {
+        // change the tick to that passed in so that it stops immediately
+        noteOffEvent.event.tick = tick;
+        events.push_back(noteOffEvent);
+    }
+
+    pendingOffNotes.clear();
+}
 
 } // namespace strata
