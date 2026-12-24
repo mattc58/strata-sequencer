@@ -13,7 +13,7 @@ namespace strata
 class PlaybackEngine final : private juce::HighResolutionTimer
 {
 public:
-    PlaybackEngine (const Song& s, const MidiOutputManager& m) : song(s), midiOutputs(m) {}
+    PlaybackEngine (const Song& s, MidiOutputManager& m) : song(s), midiOutputs(m) {}
     ~PlaybackEngine() override;
 
     void start (double bpm);
@@ -22,12 +22,13 @@ public:
 private:
     Clock clock;
     const Song& song;
-    const MidiOutputManager& midiOutputs;
+    MidiOutputManager& midiOutputs;
     Sequencer sequencer;
     Tick lastSliceEnded;
     std::vector<ScheduledEvent> events;
 
     void hiResTimerCallback() override;
+    void sendEvents();
 };
 
 } // namespace strata
