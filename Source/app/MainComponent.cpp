@@ -1,9 +1,10 @@
 #include "app/MainComponent.h"
+#include "app/PlaybackEngine.h"
 
 namespace strata
 {
 
-MainComponent::MainComponent()
+MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
 {
     // A starter song: eight layers on Strata's virtual port (or the first
     // hardware port where there is no virtual port), channels 1-8.

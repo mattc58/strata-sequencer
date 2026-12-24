@@ -1,11 +1,8 @@
 #include "app/PlaybackEngine.h"
+#include "app/MidiOutputManager.h"
 
 namespace strata
 {
-
-PlaybackEngine::PlaybackEngine()
-{
-}
 
 PlaybackEngine::~PlaybackEngine()
 {
@@ -16,7 +13,7 @@ void PlaybackEngine::start (double bpm)
 {
     clock.setTempo (bpm);
     clock.start (juce::Time::getMillisecondCounterHiRes() / 1000.0);
-    numTimesCalled = 0;
+    lastSliceEnded = 0;
     startTimer (1);
 }
 
@@ -28,9 +25,12 @@ void PlaybackEngine::stop()
 
 void PlaybackEngine::hiResTimerCallback()
 {
-    numTimesCalled++;
-    if (numTimesCalled % 1000 == 0)
-        DBG ("in hiResTimerCallback, ticksAt() = " << clock.ticksAt (juce::Time::getMillisecondCounterHiRes() / 1000.0));
+    auto currentTick = clock.ticksAt (juce::Time::getMillisecondCounterHiRes() / 1000.0);
+    events.clear();
+    sequencer.render(song, {lastSliceEnded, currentTick}, events);
+    lastSliceEnded = currentTick;
+    for (auto event : events)
+        DBG("tick " << event.event.tick << ", status " << (int) event.event.status);
 }
 
 } // namespace strata
