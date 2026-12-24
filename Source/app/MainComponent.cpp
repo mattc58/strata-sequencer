@@ -27,7 +27,7 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
     addAndMakeVisible (titleLabel);
 
     playButton.setClickingTogglesState (true);
-    playButton.setTooltip ("Preview only: animates the playhead. The engine is not wired up yet.");
+    playButton.setTooltip ("Plays the sequence");
     playButton.onClick = [this] { togglePreviewPlayback(); };
     addAndMakeVisible (playButton);
 

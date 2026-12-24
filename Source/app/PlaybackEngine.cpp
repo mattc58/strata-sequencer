@@ -38,7 +38,7 @@ void PlaybackEngine::hiResTimerCallback()
 
 void PlaybackEngine::sendEvents()
 {
-    for (auto event : events)
+    for (const auto& event : events)
     {
         const auto& layer = song.layers[event.layerIndex];
         juce::MidiMessage message = { event.event.status, event.event.data1, event.event.data2 };

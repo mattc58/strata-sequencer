@@ -24,7 +24,7 @@ private:
     const Song& song;
     MidiOutputManager& midiOutputs;
     Sequencer sequencer;
-    Tick lastSliceEnded;
+    Tick lastSliceEnded = 0;
     std::vector<ScheduledEvent> events;
 
     void hiResTimerCallback() override;
