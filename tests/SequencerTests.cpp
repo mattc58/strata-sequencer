@@ -50,3 +50,28 @@ TEST_CASE ("a disabled step stays silent even if it has a note", "[render]")
     sequencer.render (song, { 238, 242 }, out);
     CHECK (out.empty());
 }
+
+TEST_CASE ("a note stops half a step after it starts", "[render]")
+{
+    strata::Song song;
+    song.layers.emplace_back();
+    song.layers[0].steps[1] = { true, 60 };
+
+    strata::Sequencer sequencer;
+    std::vector<strata::ScheduledEvent> out;
+
+    sequencer.render (song, { 238, 242 }, out); // note starts at 240
+    out.clear();
+
+    sequencer.render (song, { 242, 360 }, out); // still sounding
+    CHECK (out.empty());
+
+    song.layers[0].muted = true; // muting mustn't leave it hanging
+    sequencer.render (song, { 360, 362 }, out);
+    REQUIRE (out.size() == 1);
+    CHECK (out[0].event == strata::MidiEvent::noteOff (360, 1, 60));
+
+    out.clear();
+    sequencer.render (song, { 362, 480 }, out); // and it only stops once
+    CHECK (out.empty());
+}

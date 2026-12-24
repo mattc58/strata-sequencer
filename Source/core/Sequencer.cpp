@@ -6,22 +6,38 @@ namespace strata
 
 void Sequencer::render (const Song& song, TickRange tickRange, std::vector<ScheduledEvent>& events)
 {
-    for (int tick = tickRange.begin; tick < tickRange.end; tick++)
+    for (Tick tick = tickRange.begin; tick < tickRange.end; tick++)
     {
-        for (int layerIndex = 0; layerIndex < song.layers.size(); layerIndex++)
+        // check for pending off-notes
+        for (auto off : pendingOffNotes) {
+            if (off.event.tick == tick)
+                events.push_back(off);
+        }
+        // clean the pending off notes of any we processed
+        std::erase_if(pendingOffNotes, [tick] (ScheduledEvent e) {
+            return e.event.tick == tick;
+        });
+        for (size_t layerIndex = 0; layerIndex < song.layers.size(); layerIndex++)
         {
-            if (song.layers[layerIndex].muted)
+            const auto& layer = song.layers[layerIndex];
+
+            if (layer.muted)
                 continue;
 
-            auto layer = song.layers[layerIndex];
             if (tick % layer.ticksPerStep == 0)
             {
                 int step = (tick / layer.ticksPerStep) % layer.lengthInSteps;
                 if ((! layer.steps[step].note.has_value()) || (! layer.steps[step].enabled))
                     continue;
                 auto event = MidiEvent::noteOn (tick, layer.destination.channel, layer.steps[step].note.value(), 100);
-                ScheduledEvent scheduledEvent = { static_cast<size_t>(layerIndex), event };
+                ScheduledEvent scheduledEvent = { layerIndex, event };
                 events.push_back(scheduledEvent);
+
+                // keep the note for the eventual off note
+                auto noteOff = MidiEvent::noteOff(tick + (layer.ticksPerStep / 2),
+                    layer.destination.channel, layer.steps[step].note.value());
+                ScheduledEvent scheduledNoteOff = { layerIndex, noteOff };
+                pendingOffNotes.push_back(scheduledNoteOff);
             }
         }
     }

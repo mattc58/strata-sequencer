@@ -54,6 +54,11 @@ public:
 
     /** Called on stop/jump: emit note-offs for anything still sounding. */
     void allNotesOff (const Song& song, Tick at, std::vector<ScheduledEvent>& out);
+
+private:
+    /** Keep a list of on notes that will need to be off at some point */
+    std::vector<ScheduledEvent> pendingOffNotes;
+
 };
 
 } // namespace strata
