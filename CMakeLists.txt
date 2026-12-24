@@ -103,6 +103,7 @@ if(STRATA_BUILD_TESTS)
         tests/EuclideanTests.cpp
         tests/ScaleTests.cpp
         tests/ClockTests.cpp
+        tests/SequencerTests.cpp
     )
     target_link_libraries(strata_tests PRIVATE strata_core Catch2::Catch2WithMain)
 
