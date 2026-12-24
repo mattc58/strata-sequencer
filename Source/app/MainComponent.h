@@ -34,7 +34,7 @@ private:
     void selectLayer (std::size_t layerIndex);
     void refreshOutputChoices();
     void refreshInspector();
-    void togglePreviewPlayback();
+    void togglePlayback();
     void timerCallback() override;
 
     [[nodiscard]] Layer& selectedLayer() { return song.layers[selectedLayerIndex]; }
@@ -68,7 +68,6 @@ private:
     juce::TextButton testNoteButton { "Test note" };
 
     std::size_t selectedLayerIndex = 0;
-    int previewStep = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };

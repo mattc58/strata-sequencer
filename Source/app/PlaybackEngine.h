@@ -5,6 +5,7 @@
 #include "core/Layer.h"
 #include "core/Sequencer.h"
 #include "juce_core/juce_core.h"
+#include <atomic>
 #include <vector>
 
 namespace strata
@@ -19,12 +20,14 @@ public:
     void start (double bpm);
     void stop();
 
+    Tick position() const;
+
 private:
     Clock clock;
     const Song& song;
     MidiOutputManager& midiOutputs;
     Sequencer sequencer;
-    Tick lastSliceEnded = 0;
+    std::atomic<Tick> lastSliceEnded = 0;
     std::vector<ScheduledEvent> events;
 
     void hiResTimerCallback() override;
