@@ -68,7 +68,6 @@ private:
     juce::TextButton testNoteButton { "Test note" };
 
     std::size_t selectedLayerIndex = 0;
-    int previewStep = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };

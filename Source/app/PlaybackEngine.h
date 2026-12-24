@@ -20,7 +20,7 @@ public:
     void start (double bpm);
     void stop();
 
-    Tick position();
+    Tick position() const;
 
 private:
     Clock clock;

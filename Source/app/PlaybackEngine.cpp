@@ -27,7 +27,7 @@ void PlaybackEngine::stop()
     clock.stop();
 }
 
-Tick PlaybackEngine::position() { return lastSliceEnded; }
+Tick PlaybackEngine::position() const { return lastSliceEnded; }
 
 void PlaybackEngine::hiResTimerCallback()
 {

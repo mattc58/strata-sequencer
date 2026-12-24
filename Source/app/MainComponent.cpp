@@ -181,7 +181,6 @@ void MainComponent::togglePlayback()
     // start the sequencer playback
     if (playButton.getToggleState())
     {
-        previewStep = 0;
         startTimerHz(60);
         playButton.setButtonText ("Stop");
         grid.setPlayheadStep (0);
