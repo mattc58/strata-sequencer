@@ -1,9 +1,10 @@
 #include "app/MainComponent.h"
+#include "app/PlaybackEngine.h"
 
 namespace strata
 {
 
-MainComponent::MainComponent()
+MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
 {
     // A starter song: eight layers on Strata's virtual port (or the first
     // hardware port where there is no virtual port), channels 1-8.
@@ -26,7 +27,7 @@ MainComponent::MainComponent()
     addAndMakeVisible (titleLabel);
 
     playButton.setClickingTogglesState (true);
-    playButton.setTooltip ("Preview only: animates the playhead. The engine is not wired up yet.");
+    playButton.setTooltip ("Plays the sequence");
     playButton.onClick = [this] { togglePreviewPlayback(); };
     addAndMakeVisible (playButton);
 
