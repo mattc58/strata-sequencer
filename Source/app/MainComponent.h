@@ -34,7 +34,7 @@ private:
     void selectLayer (std::size_t layerIndex);
     void refreshOutputChoices();
     void refreshInspector();
-    void togglePreviewPlayback();
+    void togglePlayback();
     void timerCallback() override;
 
     [[nodiscard]] Layer& selectedLayer() { return song.layers[selectedLayerIndex]; }

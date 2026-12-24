@@ -27,6 +27,8 @@ void PlaybackEngine::stop()
     clock.stop();
 }
 
+Tick PlaybackEngine::position() { return lastSliceEnded; }
+
 void PlaybackEngine::hiResTimerCallback()
 {
     auto currentTick = clock.ticksAt (juce::Time::getMillisecondCounterHiRes() / 1000.0);

@@ -1,5 +1,6 @@
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
+#include "core/Types.h"
 
 namespace strata
 {
@@ -28,7 +29,7 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
 
     playButton.setClickingTogglesState (true);
     playButton.setTooltip ("Plays the sequence");
-    playButton.onClick = [this] { togglePreviewPlayback(); };
+    playButton.onClick = [this] { togglePlayback(); };
     addAndMakeVisible (playButton);
 
     tempoLabel.setText (juce::String (song.bpm, 0) + " BPM", juce::dontSendNotification);
@@ -175,17 +176,15 @@ void MainComponent::refreshInspector()
     channelBox.setSelectedId (layer.destination.channel, juce::dontSendNotification);
 }
 
-void MainComponent::togglePreviewPlayback()
+void MainComponent::togglePlayback()
 {
-    // UI preview only, so the grid can be seen moving. Real playback belongs to
-    // the scheduler + Clock + Sequencer (TODO(Matt)), not to a GUI timer.
+    // start the sequencer playback
     if (playButton.getToggleState())
     {
         previewStep = 0;
-        const auto sixteenthMs = 60'000.0 / song.bpm / 4.0;
-        startTimer (juce::roundToInt (sixteenthMs));
+        startTimerHz(60);
         playButton.setButtonText ("Stop");
-        grid.setPlayheadStep (previewStep);
+        grid.setPlayheadStep (0);
 
         playbackEngine.start (song.bpm);
     }
@@ -202,7 +201,10 @@ void MainComponent::togglePreviewPlayback()
 
 void MainComponent::timerCallback()
 {
-    grid.setPlayheadStep (++previewStep);
+    // NOTE: this assumes 16th note steps, which won't be the case when I add
+    // support for different ticksPerStep
+    auto position = playbackEngine.position() / (kTicksPerQuarter / 4);
+    grid.setPlayheadStep (static_cast<int>(position));
 }
 
 void MainComponent::paint (juce::Graphics& g)
