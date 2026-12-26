@@ -37,6 +37,7 @@ public:
         ExternalMidi
     };
 
+    void changeTempo (double bpm, double now); // change while playing
     void setTempo (double bpm);
     [[nodiscard]] double tempo() const noexcept;
 
@@ -61,6 +62,7 @@ private:
     Source clockSource = Source::Internal;
     bool running = false;
     double startTime = 0.0;
+    Tick startTick = 0;
 };
 
 } // namespace strata

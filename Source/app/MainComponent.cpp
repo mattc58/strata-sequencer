@@ -1,11 +1,12 @@
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
 #include "core/Types.h"
+#include "juce_events/juce_events.h"
 
 namespace strata
 {
 
-MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
+MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 {
     // A starter song: eight layers on Strata's virtual port (or the first
     // hardware port where there is no virtual port), channels 1-8.
@@ -32,8 +33,12 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
     playButton.onClick = [this] { togglePlayback(); };
     addAndMakeVisible (playButton);
 
-    tempoLabel.setText (juce::String (song.bpm, 0) + " BPM", juce::dontSendNotification);
-    addAndMakeVisible (tempoLabel);
+    tempoSlider.setRange (20.0, 300.0, 1.0);
+    tempoSlider.setValue (120);
+    tempoSlider.onValueChange = [this] {
+        song.bpm = tempoSlider.getValue();
+        playbackEngine.setTempo(song.bpm); };
+    addAndMakeVisible (tempoSlider);
 
     addAndMakeVisible (viewLabel);
     showAllButton.onClick = [this] {
@@ -57,7 +62,10 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
     addAndMakeVisible (themeButton);
 
     panicButton.setTooltip ("Send All Notes Off on every channel of every open output");
-    panicButton.onClick = [this] { midiOutputs.panic(); };
+    panicButton.onClick = [this] {
+        playButton.setToggleState (false, juce::sendNotificationSync);
+        midiOutputs.panic();
+    };
     addAndMakeVisible (panicButton);
 
     // --- Grid --------------------------------------------------------------
@@ -76,6 +84,7 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
     addAndMakeVisible (channelLabel);
     addAndMakeVisible (channelBox);
     addAndMakeVisible (testNoteButton);
+    addAndMakeVisible (clearLayerButton);
 
     for (int channel = 1; channel <= 16; ++channel)
         channelBox.addItem (juce::String (channel), channel);
@@ -93,6 +102,7 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
         grid.repaint();
     };
     testNoteButton.onClick = [this] { midiOutputs.sendTestNote (selectedLayer().destination); };
+    clearLayerButton.onClick = [this] { grid.clearLayer(); };
 
     midiOutputs.onPortsChanged = [this] {
         refreshOutputChoices();
@@ -181,7 +191,7 @@ void MainComponent::togglePlayback()
     // start the sequencer playback
     if (playButton.getToggleState())
     {
-        startTimerHz(60);
+        startTimerHz (60);
         playButton.setButtonText ("Stop");
         grid.setPlayheadStep (0);
 
@@ -203,7 +213,7 @@ void MainComponent::timerCallback()
     // NOTE: this assumes 16th note steps, which won't be the case when I add
     // support for different ticksPerStep
     auto position = playbackEngine.position() / (kTicksPerQuarter / 4);
-    grid.setPlayheadStep (static_cast<int>(position));
+    grid.setPlayheadStep (static_cast<int> (position));
 }
 
 void MainComponent::paint (juce::Graphics& g)
@@ -224,7 +234,7 @@ void MainComponent::resized()
     titleLabel.setBounds (top.removeFromLeft (110));
     playButton.setBounds (top.removeFromLeft (72));
     top.removeFromLeft (8);
-    tempoLabel.setBounds (top.removeFromLeft (80));
+    tempoSlider.setBounds (top.removeFromLeft (220));
 
     panicButton.setBounds (top.removeFromRight (64));
     top.removeFromRight (8);
@@ -249,6 +259,8 @@ void MainComponent::resized()
     channelBox.setBounds (bottom.removeFromLeft (70));
     bottom.removeFromLeft (16);
     testNoteButton.setBounds (bottom.removeFromLeft (100));
+    bottom.removeFromLeft (16);
+    clearLayerButton.setBounds (bottom.removeFromLeft (100));
 
     grid.setBounds (area);
 }
