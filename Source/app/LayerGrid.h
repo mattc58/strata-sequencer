@@ -42,6 +42,9 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
 
+    void clearLayer();
+
+
 private:
     struct Hit
     {

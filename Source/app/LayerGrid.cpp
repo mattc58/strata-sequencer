@@ -170,6 +170,15 @@ void LayerGrid::paint (juce::Graphics& g)
     }
 }
 
+// clear the currently selected layer's notes
+void LayerGrid::clearLayer() {
+    for (auto& step : song.layers[selectedLayer.value()].steps) {
+        step.note = std::nullopt;
+        step.enabled = false;
+    }
+    repaint();
+}
+
 std::optional<LayerGrid::Hit> LayerGrid::findHit (juce::Point<float> position) const
 {
     for (std::size_t row = 0; row < shownLayers.size(); ++row)

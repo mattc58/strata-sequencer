@@ -80,6 +80,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     addAndMakeVisible (channelLabel);
     addAndMakeVisible (channelBox);
     addAndMakeVisible (testNoteButton);
+    addAndMakeVisible (clearLayerButton);
 
     for (int channel = 1; channel <= 16; ++channel)
         channelBox.addItem (juce::String (channel), channel);
@@ -97,6 +98,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
         grid.repaint();
     };
     testNoteButton.onClick = [this] { midiOutputs.sendTestNote (selectedLayer().destination); };
+    clearLayerButton.onClick = [this] { grid.clearLayer(); };
 
     midiOutputs.onPortsChanged = [this] {
         refreshOutputChoices();
@@ -253,6 +255,8 @@ void MainComponent::resized()
     channelBox.setBounds (bottom.removeFromLeft (70));
     bottom.removeFromLeft (16);
     testNoteButton.setBounds (bottom.removeFromLeft (100));
+    bottom.removeFromLeft (16);
+    clearLayerButton.setBounds (bottom.removeFromLeft (100));
 
     grid.setBounds (area);
 }

@@ -66,6 +66,7 @@ private:
     juce::Label channelLabel { {}, "Channel" };
     juce::ComboBox channelBox;
     juce::TextButton testNoteButton { "Test note" };
+    juce::TextButton clearLayerButton { "Clear" };
 
     std::size_t selectedLayerIndex = 0;
 
