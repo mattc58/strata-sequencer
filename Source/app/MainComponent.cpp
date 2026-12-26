@@ -33,12 +33,12 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     playButton.onClick = [this] { togglePlayback(); };
     addAndMakeVisible (playButton);
 
-    tempoSlider.setRange(20.0, 300.0, 1.0);
-    tempoSlider.setValue(120);
+    tempoSlider.setRange (20.0, 300.0, 1.0);
+    tempoSlider.setValue (120);
     tempoSlider.onValueChange = [this] {
         song.bpm = tempoSlider.getValue();
         playbackEngine.setTempo(song.bpm); };
-    addAndMakeVisible(tempoSlider);
+    addAndMakeVisible (tempoSlider);
 
     addAndMakeVisible (viewLabel);
     showAllButton.onClick = [this] {

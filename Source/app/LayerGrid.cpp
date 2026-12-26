@@ -171,8 +171,10 @@ void LayerGrid::paint (juce::Graphics& g)
 }
 
 // clear the currently selected layer's notes
-void LayerGrid::clearLayer() {
-    for (auto& step : song.layers[selectedLayer.value()].steps) {
+void LayerGrid::clearLayer()
+{
+    for (auto& step : song.layers[selectedLayer.value()].steps)
+    {
         step.note = std::nullopt;
         step.enabled = false;
     }

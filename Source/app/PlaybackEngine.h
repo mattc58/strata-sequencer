@@ -14,7 +14,7 @@ namespace strata
 class PlaybackEngine final : private juce::HighResolutionTimer
 {
 public:
-    PlaybackEngine (const Song& s, MidiOutputManager& m) : song(s), midiOutputs(m) {}
+    PlaybackEngine (const Song& s, MidiOutputManager& m) : song (s), midiOutputs (m) {}
     ~PlaybackEngine() override;
 
     void setTempo (double bpm);

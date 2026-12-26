@@ -10,13 +10,13 @@ double Clock::tempo() const noexcept { return bpm; }
 void Clock::setSource (Source s) { clockSource = s; }
 Clock::Source Clock::source() const noexcept { return clockSource; }
 
-void Clock::changeTempo (double bpm, double now) {
-    auto ticks = ticksAt(now);
+void Clock::changeTempo (double bpm, double now)
+{
+    auto ticks = ticksAt (now);
     startTick = ticks;
     startTime = now;
-    setTempo(bpm);
+    setTempo (bpm);
 }
-
 
 void Clock::start (double wallTimeSeconds)
 {

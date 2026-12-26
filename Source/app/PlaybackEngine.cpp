@@ -11,7 +11,8 @@ PlaybackEngine::~PlaybackEngine()
     stopTimer();
 }
 
-void PlaybackEngine::setTempo (double bpm) {
+void PlaybackEngine::setTempo (double bpm)
+{
     requestedBpm = bpm;
 }
 
@@ -28,7 +29,7 @@ void PlaybackEngine::stop()
 {
     stopTimer();
     events.clear();
-    sequencer.allNotesOff(song, lastSliceEnded, events);
+    sequencer.allNotesOff (song, lastSliceEnded, events);
     sendEvents();
     clock.stop();
 }
@@ -40,8 +41,8 @@ void PlaybackEngine::hiResTimerCallback()
     auto now = juce::Time::getMillisecondCounterHiRes() / 1000.0;
     auto newBpm = requestedBpm.load();
 
-    if (! juce::exactlyEqual(newBpm, clock.tempo()))
-        clock.changeTempo(requestedBpm, now);
+    if (! juce::exactlyEqual (newBpm, clock.tempo()))
+        clock.changeTempo (requestedBpm, now);
 
     auto currentTick = clock.ticksAt (now);
     events.clear();
@@ -56,7 +57,7 @@ void PlaybackEngine::sendEvents()
     {
         const auto& layer = song.layers[event.layerIndex];
         juce::MidiMessage message = { event.event.status, event.event.data1, event.event.data2 };
-        midiOutputs.sendNow(layer.destination, message);
+        midiOutputs.sendNow (layer.destination, message);
     }
 }
 
