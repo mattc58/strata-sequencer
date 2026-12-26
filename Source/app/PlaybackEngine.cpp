@@ -1,6 +1,7 @@
 #include "app/PlaybackEngine.h"
 #include "app/MidiOutputManager.h"
 #include "juce_audio_basics/juce_audio_basics.h"
+#include "juce_core/juce_core.h"
 
 namespace strata
 {
@@ -10,8 +11,13 @@ PlaybackEngine::~PlaybackEngine()
     stopTimer();
 }
 
+void PlaybackEngine::setTempo (double bpm) {
+    requestedBpm = bpm;
+}
+
 void PlaybackEngine::start (double bpm)
 {
+    requestedBpm = bpm;
     clock.setTempo (bpm);
     clock.start (juce::Time::getMillisecondCounterHiRes() / 1000.0);
     lastSliceEnded = 0;
@@ -31,7 +37,13 @@ Tick PlaybackEngine::position() const { return lastSliceEnded; }
 
 void PlaybackEngine::hiResTimerCallback()
 {
-    auto currentTick = clock.ticksAt (juce::Time::getMillisecondCounterHiRes() / 1000.0);
+    auto now = juce::Time::getMillisecondCounterHiRes() / 1000.0;
+    auto newBpm = requestedBpm.load();
+
+    if (! juce::exactlyEqual(newBpm, clock.tempo()))
+        clock.changeTempo(requestedBpm, now);
+
+    auto currentTick = clock.ticksAt (now);
     events.clear();
     sequencer.render (song, { lastSliceEnded, currentTick }, events);
     sendEvents();

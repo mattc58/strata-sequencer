@@ -37,6 +37,7 @@ public:
         ExternalMidi
     };
 
+    void changeTempo (double bpm, double now); // change while playing
     void setTempo (double bpm);
     [[nodiscard]] double tempo() const noexcept;
 
