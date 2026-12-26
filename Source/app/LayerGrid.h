@@ -56,7 +56,7 @@ private:
     [[nodiscard]] bool cellIsOn (std::size_t layerIndex, int step) const;
     void setCell (std::size_t layerIndex, int step, bool on);
     void setCellNote (std::size_t layerIndex, int step, std::optional<int> note);
-
+    void toggleCellState(const std::optional<LayerGrid::Hit> hit);
 
     Song& song;
     Theme theme = Theme::night();
