@@ -264,7 +264,7 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                 options = options.withInitiallySelectedItem (selectedNoteIndex);
             }
 
-            noteSelector.showMenuAsync (options, [this, layerIndex, step, currentNote, hit] (int result) {
+            noteSelector.showMenuAsync (options, [this, layerIndex, step, currentNote] (int result) {
                 if (result == 0)
                     return;
                 if (result == -1)
@@ -274,7 +274,7 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                     std::optional<int> newNote;
                     auto pitchClass = currentNote.has_value() ? currentNote.value() % 12 : 0;
 
-                    bool toggleCell = false; // auto enable the cell if brand new note
+                    bool turnOnCell = false; // auto enable the cell if brand new note
 
                     // handle an octave change
                     if (result >= 1000)
@@ -282,7 +282,7 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                         if (! currentNote.has_value())
                         {
                             pitchClass = 0;
-                            toggleCell = true;
+                            turnOnCell = true;
                         }
                         newNote = 12 * (result - 1000 + 1) + pitchClass;
                     }
@@ -293,13 +293,13 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
                         else
                         {
                             newNote = 60 + (result - 1);
-                            toggleCell = true;
+                            turnOnCell = true;
                         }
                     }
 
                     setCellNote (layerIndex, step, newNote);
-                    if (toggleCell)
-                        toggleCellState (hit);
+                    if (turnOnCell)
+                        setCell (layerIndex, step, true);
                 }
             });
         }

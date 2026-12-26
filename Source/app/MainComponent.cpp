@@ -35,7 +35,9 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 
     tempoSlider.setRange(20.0, 300.0, 1.0);
     tempoSlider.setValue(120);
-    tempoSlider.onValueChange = [this] { song.bpm = tempoSlider.getValue(); };
+    tempoSlider.onValueChange = [this] {
+        song.bpm = tempoSlider.getValue();
+        playbackEngine.setTempo(song.bpm); };
     addAndMakeVisible(tempoSlider);
 
     addAndMakeVisible (viewLabel);

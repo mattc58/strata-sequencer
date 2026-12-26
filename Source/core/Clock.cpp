@@ -38,7 +38,7 @@ Tick Clock::ticksAt (double wallTimeSeconds) const
 
 double Clock::secondsAt (Tick tick) const
 {
-    double beatsElapsed = (static_cast<double> (tick) / kTicksPerQuarter) - startTick;
+    double beatsElapsed = (static_cast<double> (tick) - startTick) / kTicksPerQuarter;
     double secondsElapsed = beatsElapsed / (bpm / 60);
     return startTime + secondsElapsed;
 }
