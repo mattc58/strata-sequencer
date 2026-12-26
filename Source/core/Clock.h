@@ -61,6 +61,7 @@ private:
     Source clockSource = Source::Internal;
     bool running = false;
     double startTime = 0.0;
+    Tick startTick = 0;
 };
 
 } // namespace strata

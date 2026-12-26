@@ -13,6 +13,7 @@ Clock::Source Clock::source() const noexcept { return clockSource; }
 void Clock::start (double wallTimeSeconds)
 {
     startTime = wallTimeSeconds;
+    startTick = 0;
     running = true;
 }
 
@@ -23,13 +24,13 @@ Tick Clock::ticksAt (double wallTimeSeconds) const
 {
     double secondsElapsed = wallTimeSeconds - startTime;
     double beatsElapsed = (bpm / 60) * secondsElapsed;
-    double ticksElapsed = beatsElapsed * kTicksPerQuarter;
+    double ticksElapsed = startTick + (beatsElapsed * kTicksPerQuarter);
     return static_cast<Tick> (std::llround (ticksElapsed));
 }
 
 double Clock::secondsAt (Tick tick) const
 {
-    double beatsElapsed = static_cast<double> (tick) / kTicksPerQuarter;
+    double beatsElapsed = (static_cast<double> (tick) / kTicksPerQuarter) - startTick;
     double secondsElapsed = beatsElapsed / (bpm / 60);
     return startTime + secondsElapsed;
 }
