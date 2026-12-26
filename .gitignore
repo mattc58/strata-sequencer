@@ -6,3 +6,4 @@
 *.xcodeproj/
 compile_commands.json
 .cache/
+.zed/
