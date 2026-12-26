@@ -1,11 +1,12 @@
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
 #include "core/Types.h"
+#include "juce_events/juce_events.h"
 
 namespace strata
 {
 
-MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
+MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 {
     // A starter song: eight layers on Strata's virtual port (or the first
     // hardware port where there is no virtual port), channels 1-8.
@@ -57,7 +58,10 @@ MainComponent::MainComponent() : playbackEngine(song, midiOutputs)
     addAndMakeVisible (themeButton);
 
     panicButton.setTooltip ("Send All Notes Off on every channel of every open output");
-    panicButton.onClick = [this] { midiOutputs.panic(); };
+    panicButton.onClick = [this] {
+        playButton.setToggleState (false, juce::sendNotificationSync);
+        midiOutputs.panic();
+    };
     addAndMakeVisible (panicButton);
 
     // --- Grid --------------------------------------------------------------
@@ -181,7 +185,7 @@ void MainComponent::togglePlayback()
     // start the sequencer playback
     if (playButton.getToggleState())
     {
-        startTimerHz(60);
+        startTimerHz (60);
         playButton.setButtonText ("Stop");
         grid.setPlayheadStep (0);
 
@@ -203,7 +207,7 @@ void MainComponent::timerCallback()
     // NOTE: this assumes 16th note steps, which won't be the case when I add
     // support for different ticksPerStep
     auto position = playbackEngine.position() / (kTicksPerQuarter / 4);
-    grid.setPlayheadStep (static_cast<int>(position));
+    grid.setPlayheadStep (static_cast<int> (position));
 }
 
 void MainComponent::paint (juce::Graphics& g)
