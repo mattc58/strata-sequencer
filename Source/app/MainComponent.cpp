@@ -33,8 +33,10 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     playButton.onClick = [this] { togglePlayback(); };
     addAndMakeVisible (playButton);
 
-    tempoLabel.setText (juce::String (song.bpm, 0) + " BPM", juce::dontSendNotification);
-    addAndMakeVisible (tempoLabel);
+    tempoSlider.setRange(20.0, 300.0, 1.0);
+    tempoSlider.setValue(120);
+    tempoSlider.onValueChange = [this] { song.bpm = tempoSlider.getValue(); };
+    addAndMakeVisible(tempoSlider);
 
     addAndMakeVisible (viewLabel);
     showAllButton.onClick = [this] {
@@ -230,7 +232,7 @@ void MainComponent::resized()
     titleLabel.setBounds (top.removeFromLeft (110));
     playButton.setBounds (top.removeFromLeft (72));
     top.removeFromLeft (8);
-    tempoLabel.setBounds (top.removeFromLeft (80));
+    tempoSlider.setBounds (top.removeFromLeft (220));
 
     panicButton.setBounds (top.removeFromRight (64));
     top.removeFromRight (8);

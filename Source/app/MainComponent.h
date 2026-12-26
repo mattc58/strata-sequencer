@@ -50,7 +50,7 @@ private:
     // Top bar
     juce::Label titleLabel { {}, "STRATA" };
     juce::TextButton playButton { "Play" };
-    juce::Label tempoLabel;
+    juce::Slider tempoSlider;
     juce::Label viewLabel { {}, "Show" };
     juce::TextButton showAllButton { "All" };
     std::array<juce::TextButton, numDefaultLayers> layerToggles;
