@@ -5,6 +5,7 @@
 #include "app/PlaybackEngine.h"
 #include "app/Theme.h"
 #include "core/Layer.h"
+#include "core/Song.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 

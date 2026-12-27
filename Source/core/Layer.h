@@ -49,12 +49,4 @@ struct Layer
     Layer() : steps(static_cast<std::size_t> (lengthInSteps)) {}
 };
 
-struct Song
-{
-    double bpm = 120.0;
-    std::vector<Layer> layers;
-    // TODO(Matt): song-level scale/key, swing, and how layers combine
-    // into sections or a song arrangement.
-};
-
 } // namespace strata

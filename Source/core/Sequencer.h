@@ -30,7 +30,7 @@
 //    (std::shared_ptr<const Song>, swapped atomically) and render() reads the
 //    latest snapshot at the top of each call.
 
-#include "core/Layer.h"
+#include "core/Song.h"
 #include "core/Types.h"
 
 #include <cstddef>
