@@ -56,11 +56,12 @@ private:
     [[nodiscard]] std::optional<Hit> findHit (juce::Point<float> position) const;
     [[nodiscard]] juce::Rectangle<float> rowBounds (std::size_t row) const;
     [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, int step) const;
+    void paintGateBars (juce::Graphics& g, std::size_t row) const;
     [[nodiscard]] int maxSteps() const;
     [[nodiscard]] bool cellIsOn (std::size_t layerIndex, int step) const;
     void setCell (std::size_t layerIndex, int step, bool on);
     void setCellNote (std::size_t layerIndex, int step, std::optional<int> note);
-    void setCellGateLength (std::size_t , int , double );
+    void setCellGateLength (std::size_t layerIndex, int step, double gateInSteps);
     void toggleCellState(const std::optional<LayerGrid::Hit> hit);
 
     Song& song;
