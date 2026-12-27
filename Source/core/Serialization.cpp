@@ -56,7 +56,8 @@ void to_json (json& j, const Step& step)
 {
     j = json {
         { "enabled", step.enabled },
-        { "note", step.note }
+        { "note", step.note },
+        { "gateInSteps", step.gateInSteps }
     };
 }
 
@@ -67,6 +68,7 @@ void from_json (const json& j, Step& step)
         step.note = j["note"].get<int>();
     else
         step.note = std::nullopt;
+    j.at("gateInSteps").get_to(step.gateInSteps);
 }
 
 } // namespace strata

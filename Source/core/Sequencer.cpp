@@ -1,5 +1,6 @@
 #include "core/Sequencer.h"
 #include "core/Types.h"
+#include <cmath>
 
 namespace strata
 {
@@ -34,7 +35,8 @@ void Sequencer::render (const Song& song, TickRange tickRange, std::vector<Sched
                 events.push_back(scheduledEvent);
 
                 // keep the note for the eventual off note
-                auto noteOff = MidiEvent::noteOff(tick + (layer.ticksPerStep / 2),
+                auto stepOff = std::max<Tick> (1, std::llround (layer.steps[step].gateInSteps * layer.ticksPerStep));
+                auto noteOff = MidiEvent::noteOff(tick + stepOff,
                     layer.destination.channel, layer.steps[step].note.value());
                 ScheduledEvent scheduledNoteOff = { layerIndex, noteOff };
                 pendingOffNotes.push_back(scheduledNoteOff);
