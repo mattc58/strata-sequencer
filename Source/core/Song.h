@@ -5,10 +5,10 @@
 #include <nlohmann/json.hpp>
 #include <vector>
 
-using nlohmann::json;
-
 namespace strata
 {
+
+using nlohmann::json;
 
 struct Song
 {

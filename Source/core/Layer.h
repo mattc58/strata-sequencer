@@ -11,10 +11,10 @@
 #include <string>
 #include <vector>
 
-using nlohmann::json;
-
 namespace strata
 {
+
+using nlohmann::json;
 
 enum class LayerModeKind
 {

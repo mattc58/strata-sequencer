@@ -3,18 +3,18 @@
 
 #include <nlohmann/json.hpp>
 #include <optional>
-#include <system_error>
-
-using nlohmann::json;
 
 namespace strata
 {
+
+using nlohmann::json;
 
 void to_json (json& j, const Song& song)
 {
     j = json {
         { "bpm", song.bpm },
-        { "layers", song.layers }
+        { "layers", song.layers },
+        { "version", 1 }
     };
 }
 
@@ -48,6 +48,8 @@ void from_json (const json& j, Layer& layer)
     j.at ("ticksPerStep").get_to (layer.ticksPerStep);
     j.at ("muted").get_to (layer.muted);
     j.at ("steps").get_to (layer.steps);
+
+    layer.steps.resize (static_cast<std::size_t> (layer.lengthInSteps));
 }
 
 void to_json (json& j, const Step& step)

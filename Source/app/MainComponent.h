@@ -10,7 +10,6 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <array>
-#include <memory>
 
 namespace strata
 {
@@ -30,6 +29,7 @@ public:
     void resized() override;
 
 private:
+    juce::File getAutosaveFile();
     void applyTheme (const Theme& newTheme);
     void updateVisibleLayers();
     void selectLayer (std::size_t layerIndex);
