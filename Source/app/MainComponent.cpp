@@ -31,7 +31,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
             }
         }
     }
-    catch (const json::exception& e)
+    catch (const std::exception& e)
     {
         DBG ("could not load saved song: " << e.what());
     }
@@ -154,7 +154,9 @@ MainComponent::~MainComponent()
     json j = song;
     // TODO: make this not platform specific
     auto file = getAutosaveFile();
-    file.replaceWithText (j.dump());
+    file.getParentDirectory().createDirectory();
+    if (! file.replaceWithText (j.dump()))
+        DBG ("Couldt not autosave file: " << file.getFullPathName());
 
     setLookAndFeel (nullptr);
 }

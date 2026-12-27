@@ -29,7 +29,7 @@ public:
     void resized() override;
 
 private:
-    juce::File getAutosaveFile();
+    static juce::File getAutosaveFile();
     void applyTheme (const Theme& newTheme);
     void updateVisibleLayers();
     void selectLayer (std::size_t layerIndex);
