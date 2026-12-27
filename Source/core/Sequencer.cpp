@@ -39,7 +39,10 @@ void Sequencer::render (const Song& song, TickRange tickRange, std::vector<Sched
                 // first look for a pending off note for this note
                 for (auto pon : pendingOffNotes)
                     if (pon.layerIndex == layerIndex && pon.event.data1 == note)
+                    {
+                        pon.event.tick = tick;
                         events.push_back (pon);
+                    }
                 std::erase_if (pendingOffNotes, [layerIndex, note] (const ScheduledEvent& e) {
                     return e.layerIndex == layerIndex && e.event.data1 == note;
                 });
