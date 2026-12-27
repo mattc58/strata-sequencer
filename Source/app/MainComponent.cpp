@@ -1,7 +1,13 @@
+
+#include <nlohmann/json.hpp>
+
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
 #include "core/Types.h"
 #include "juce_events/juce_events.h"
+#include "nlohmann/json_fwd.hpp"
+
+using nlohmann::json;
 
 namespace strata
 {
@@ -119,6 +125,9 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 
 MainComponent::~MainComponent()
 {
+    // auto-save (to be replaced later with real save/load)
+    json j = song;
+
     setLookAndFeel (nullptr);
 }
 

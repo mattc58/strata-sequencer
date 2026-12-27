@@ -2,8 +2,10 @@
 
 #include "Layer.h"
 
+#include <nlohmann/json.hpp>
 #include <vector>
 
+using nlohmann::json;
 
 namespace strata
 {
@@ -15,5 +17,9 @@ struct Song
     // TODO(Matt): song-level scale/key, swing, and how layers combine
     // into sections or a song arrangement.
 };
+
+// serialization functions
+void to_json (json&, const Song&);
+void from_json (const json&, Song&);
 
 } // namespace strata

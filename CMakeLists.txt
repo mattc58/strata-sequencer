@@ -35,6 +35,7 @@ add_library(strata_core STATIC
     Source/core/Euclidean.cpp
     Source/core/Scale.cpp
     Source/core/Harmony.cpp
+    Source/core/Serialization.cpp
 )
 target_include_directories(strata_core PUBLIC Source)
 target_link_libraries(strata_core PUBLIC nlohmann_json::nlohmann_json)
