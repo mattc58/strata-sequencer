@@ -178,6 +178,9 @@ void MainComponent::applyTheme (const Theme& newTheme)
     theme = newTheme;
     theme.applyTo (lookAndFeel);
     setLookAndFeel (&lookAndFeel);
+    // setLookAndFeel does nothing when it's given the same object again, so
+    // tell the child components that its colours have changed.
+    sendLookAndFeelChange();
 
     grid.setTheme (theme);
     themeButton.setButtonText ("Theme: " + theme.name);
@@ -189,6 +192,8 @@ void MainComponent::applyTheme (const Theme& newTheme)
         layerToggles[i].setColour (juce::TextButton::buttonOnColourId, theme.layerColour (i));
         layerToggles[i].setColour (juce::TextButton::textColourOnId, theme.background);
     }
+
+    refreshInspector(); // its title wears the selected layer's colour
 
     repaint();
 }

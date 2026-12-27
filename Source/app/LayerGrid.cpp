@@ -271,40 +271,26 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
         }
         else if (e.mods.isLeftButtonDown())
         {
-            // show the note selector
-            juce::PopupMenu noteSelector;
-            noteSelector.addItem (-1, "<empty>");
-            noteSelector.addSeparator();
-            noteSelector.addItem (1, "C");
-            noteSelector.addItem (2, "C#");
-            noteSelector.addItem (3, "D");
-            noteSelector.addItem (4, "D#");
-            noteSelector.addItem (5, "E");
-            noteSelector.addItem (6, "F");
-            noteSelector.addItem (7, "F#");
-            noteSelector.addItem (8, "G");
-            noteSelector.addItem (9, "G#");
-            noteSelector.addItem (10, "A");
-            noteSelector.addItem (11, "A#");
-            noteSelector.addItem (12, "B");
-
-            juce::PopupMenu octaveSelector;
-            octaveSelector.addItem (1000, "0");
-            octaveSelector.addItem (1001, "1");
-            octaveSelector.addItem (1002, "2");
-            octaveSelector.addItem (1003, "3");
-            octaveSelector.addItem (1004, "4");
-            octaveSelector.addItem (1005, "5");
-            octaveSelector.addItem (1006, "6");
-            octaveSelector.addItem (1007, "7");
-            octaveSelector.addItem (1008, "8");
-            noteSelector.addSeparator();
-            noteSelector.addSubMenu ("Octave", octaveSelector);
-
             const auto layerIndex = hit->layerIndex;
             const auto step = *hit->step;
             const auto currentNote = song.layers[layerIndex].steps[step].note;
             const auto currentGate = song.layers[layerIndex].steps[step].gateInSteps;
+
+            // show the note selector, item IDs are 1 + the pitch class (C = 0)
+            juce::PopupMenu noteSelector;
+            noteSelector.addItem (-1, "<empty>");
+            noteSelector.addSeparator();
+            for (int pitchClass = 0; pitchClass < 12; ++pitchClass)
+                noteSelector.addItem (1 + pitchClass, juce::MidiMessage::getMidiNoteName (pitchClass, true, false, 4), true,
+                                      currentNote.has_value() && *currentNote % 12 == pitchClass);
+
+            // item IDs are 1000 + the octave (middle C = C4)
+            juce::PopupMenu octaveSelector;
+            for (int octave = 0; octave <= 8; ++octave)
+                octaveSelector.addItem (1000 + octave, juce::String (octave), true,
+                                        currentNote.has_value() && *currentNote / 12 - 1 == octave);
+            noteSelector.addSeparator();
+            noteSelector.addSubMenu ("Octave", octaveSelector);
 
             // item IDs are 2000 + the gate as a percentage of a step
             juce::PopupMenu gateSelector;
