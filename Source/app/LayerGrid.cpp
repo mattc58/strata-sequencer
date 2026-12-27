@@ -73,6 +73,12 @@ void LayerGrid::setCellNote (std::size_t layerIndex, int step, const std::option
     repaint();
 }
 
+void LayerGrid::setCellGateLength (std::size_t layerIndex, int step, const double gateInSteps)
+{
+    song.layers[layerIndex].steps[step].gateInSteps = gateInSteps;
+    repaint();
+}
+
 int LayerGrid::maxSteps() const
 {
     int steps = 1;
@@ -251,9 +257,20 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
             octaveSelector.addItem (1006, "6");
             octaveSelector.addItem (1007, "7");
             octaveSelector.addItem (1008, "8");
-
             noteSelector.addSeparator();
             noteSelector.addSubMenu ("Octave", octaveSelector);
+
+            juce::PopupMenu gateSelector;
+            gateSelector.addItem (2025, "25%");
+            gateSelector.addItem (2050, "50%");
+            gateSelector.addItem (2075, "75%");
+            gateSelector.addItem (2100, "100%");
+            gateSelector.addItem (2150, "150%");
+            gateSelector.addItem (2200, "200%");
+            gateSelector.addItem (2300, "300%");
+            gateSelector.addItem (2400, "400%");
+            noteSelector.addSeparator();
+            noteSelector.addSubMenu ("Gate Length (steps)", gateSelector);
 
             const auto layerIndex = hit->layerIndex;
             const auto step = *hit->step;
@@ -278,8 +295,15 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
                     bool turnOnCell = false; // auto enable the cell if brand new note
 
-                    // handle an octave change
-                    if (result >= 1000)
+                    // handle a gate change
+                    if (result >= 2025)
+                    {
+                        auto gateInSteps = (result - 2000) / 100.0;
+                        setCellGateLength (layerIndex, step, gateInSteps);
+                        return;
+                    }
+                    // octave change
+                    else if (result >= 1000 && result < 2000)
                     {
                         if (! currentNote.has_value())
                         {
