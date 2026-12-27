@@ -23,6 +23,11 @@ include(FetchContent)
 # Keeping it JUCE-free means it builds in seconds, is trivially unit-testable,
 # and could later be reused unchanged in an AU/VST build.
 # ---------------------------------------------------------------------------
+FetchContent_Declare(json
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
+FetchContent_MakeAvailable(json)
+
 add_library(strata_core STATIC
     Source/core/Clock.cpp
     Source/core/Sequencer.cpp
@@ -30,8 +35,10 @@ add_library(strata_core STATIC
     Source/core/Euclidean.cpp
     Source/core/Scale.cpp
     Source/core/Harmony.cpp
+    Source/core/Serialization.cpp
 )
 target_include_directories(strata_core PUBLIC Source)
+target_link_libraries(strata_core PUBLIC nlohmann_json::nlohmann_json)
 target_compile_options(strata_core PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
@@ -104,6 +111,7 @@ if(STRATA_BUILD_TESTS)
         tests/ScaleTests.cpp
         tests/ClockTests.cpp
         tests/SequencerTests.cpp
+        tests/SerializationTests.cpp
     )
     target_link_libraries(strata_tests PRIVATE strata_core Catch2::Catch2WithMain)
 

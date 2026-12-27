@@ -1,27 +1,58 @@
+
+#include <nlohmann/json.hpp>
+
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
 #include "core/Types.h"
 #include "juce_events/juce_events.h"
+
+using nlohmann::json;
 
 namespace strata
 {
 
 MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 {
-    // A starter song: eight layers on Strata's virtual port (or the first
-    // hardware port where there is no virtual port), channels 1-8.
-    const auto ports = midiOutputs.availablePorts();
-    const auto defaultPort = ports.empty() ? std::string {} : ports.front().id.toStdString();
-    constexpr std::array modes { LayerModeKind::Standard, LayerModeKind::Chord,
-                                 LayerModeKind::Arpeggio, LayerModeKind::Generative };
+    // Simple, temporary "load last sequencer"
+    bool loaded = false;
 
-    for (std::size_t i = 0; i < numDefaultLayers; ++i)
+    try
     {
-        Layer layer;
-        layer.name = "Layer " + std::to_string (i + 1);
-        layer.destination = { defaultPort, static_cast<int> (i) + 1 };
-        layer.mode = modes[i % modes.size()];
-        song.layers.push_back (std::move (layer));
+        auto file = getAutosaveFile();
+        if (file.existsAsFile())
+        {
+            auto saved = file.loadFileAsString().toStdString();
+            auto savedSong = json::parse (saved).get<Song>();
+
+            if (savedSong.layers.size() >= numDefaultLayers)
+            {
+                song = std::move (savedSong);
+                loaded = true;
+            }
+        }
+    }
+    catch (const std::exception& e)
+    {
+        DBG ("could not load saved song: " << e.what());
+    }
+
+    if (! loaded)
+    {
+        // A starter song: eight layers on Strata's virtual port (or the first
+        // hardware port where there is no virtual port), channels 1-8.
+        const auto ports = midiOutputs.availablePorts();
+        const auto defaultPort = ports.empty() ? std::string {} : ports.front().id.toStdString();
+        constexpr std::array modes { LayerModeKind::Standard, LayerModeKind::Chord,
+                                     LayerModeKind::Arpeggio, LayerModeKind::Generative };
+
+        for (std::size_t i = 0; i < numDefaultLayers; ++i)
+        {
+            Layer layer;
+            layer.name = "Layer " + std::to_string (i + 1);
+            layer.destination = { defaultPort, static_cast<int> (i) + 1 };
+            layer.mode = modes[i % modes.size()];
+            song.layers.push_back (std::move (layer));
+        }
     }
 
     // --- Top bar -----------------------------------------------------------
@@ -34,7 +65,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     addAndMakeVisible (playButton);
 
     tempoSlider.setRange (20.0, 300.0, 1.0);
-    tempoSlider.setValue (120);
+    tempoSlider.setValue (song.bpm);
     tempoSlider.onValueChange = [this] {
         song.bpm = tempoSlider.getValue();
         playbackEngine.setTempo(song.bpm); };
@@ -119,7 +150,27 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 
 MainComponent::~MainComponent()
 {
+    // auto-save (to be replaced later with real save/load)
+    json j = song;
+    // TODO: make this not platform specific
+    auto file = getAutosaveFile();
+    file.getParentDirectory().createDirectory();
+    if (! file.replaceWithText (j.dump()))
+        DBG ("Could not autosave file: " << file.getFullPathName());
+
     setLookAndFeel (nullptr);
+}
+
+// return a file used for (temporary) autosave/load feature
+juce::File MainComponent::getAutosaveFile()
+{
+    auto file = juce::File::getSpecialLocation (
+                    juce::File::userApplicationDataDirectory)
+                    .getChildFile ("Application Support")
+                    .getChildFile ("Strata Sequencer")
+                    .getChildFile ("last-song.json");
+
+    return file;
 }
 
 void MainComponent::applyTheme (const Theme& newTheme)

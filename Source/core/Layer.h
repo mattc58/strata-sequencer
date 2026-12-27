@@ -6,6 +6,7 @@
 
 #include "core/Types.h"
 
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,12 +14,14 @@
 namespace strata
 {
 
+using nlohmann::json;
+
 enum class LayerModeKind
 {
-    Standard,   // one note (mono) or several (poly) per cell
-    Chord,      // whole chords per cell, e.g. C maj
-    Arpeggio,   // arpeggiates its own notes or another (chord) layer
-    Generative  // algorithmic
+    Standard,  // one note (mono) or several (poly) per cell
+    Chord,     // whole chords per cell, e.g. C maj
+    Arpeggio,  // arpeggiates its own notes or another (chord) layer
+    Generative // algorithmic
 };
 
 struct Step
@@ -46,15 +49,13 @@ struct Layer
     //  - Where do per-mode settings live (arp rate/pattern, generator seed)?
     std::vector<Step> steps;
 
-    Layer() : steps(static_cast<std::size_t> (lengthInSteps)) {}
+    Layer() : steps (static_cast<std::size_t> (lengthInSteps)) {}
 };
 
-struct Song
-{
-    double bpm = 120.0;
-    std::vector<Layer> layers;
-    // TODO(Matt): song-level scale/key, swing, and how layers combine
-    // into sections or a song arrangement.
-};
+// serialization functions
+void to_json (json&, const Layer&);
+void from_json (const json&, Layer&);
+void to_json (json&, const Step&);
+void from_json (const json&, Step&);
 
 } // namespace strata

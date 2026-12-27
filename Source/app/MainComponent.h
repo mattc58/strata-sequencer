@@ -5,11 +5,11 @@
 #include "app/PlaybackEngine.h"
 #include "app/Theme.h"
 #include "core/Layer.h"
+#include "core/Song.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <array>
-#include <memory>
 
 namespace strata
 {
@@ -29,6 +29,7 @@ public:
     void resized() override;
 
 private:
+    static juce::File getAutosaveFile();
     void applyTheme (const Theme& newTheme);
     void updateVisibleLayers();
     void selectLayer (std::size_t layerIndex);
