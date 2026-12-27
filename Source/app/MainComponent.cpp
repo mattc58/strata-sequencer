@@ -156,7 +156,7 @@ MainComponent::~MainComponent()
     auto file = getAutosaveFile();
     file.getParentDirectory().createDirectory();
     if (! file.replaceWithText (j.dump()))
-        DBG ("Couldt not autosave file: " << file.getFullPathName());
+        DBG ("Could not autosave file: " << file.getFullPathName());
 
     setLookAndFeel (nullptr);
 }
