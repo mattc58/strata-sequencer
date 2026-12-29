@@ -3,6 +3,7 @@
 
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
+#include "core/Layer.h"
 #include "core/Types.h"
 #include "juce_events/juce_events.h"
 
@@ -116,6 +117,10 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     addAndMakeVisible (channelBox);
     addAndMakeVisible (testNoteButton);
     addAndMakeVisible (clearLayerButton);
+
+    addAndMakeVisible (layerLengthLabel);
+    layerLengthSlider.setRange (1.0, Layer::maxLengthInSteps, 1.0);
+    addAndMakeVisible (layerLengthSlider);
 
     for (int channel = 1; channel <= 16; ++channel)
         channelBox.addItem (juce::String (channel), channel);
@@ -240,6 +245,13 @@ void MainComponent::refreshInspector()
     outputBox.setTextWhenNoChoicesAvailable ("No MIDI outputs found");
     outputBox.setSelectedItemIndex (selectedIndex, juce::dontSendNotification);
     channelBox.setSelectedId (layer.destination.channel, juce::dontSendNotification);
+
+    layerLengthSlider.setValue(layer.lengthInSteps, juce::dontSendNotification);
+    layerLengthSlider.onValueChange = [this] {
+        auto& l = this->song.layers[this->selectedLayerIndex];
+        l.lengthInSteps = static_cast<int>(this->layerLengthSlider.getValue());
+        repaint();
+    };
 }
 
 void MainComponent::togglePlayback()
@@ -317,6 +329,8 @@ void MainComponent::resized()
     testNoteButton.setBounds (bottom.removeFromLeft (100));
     bottom.removeFromLeft (16);
     clearLayerButton.setBounds (bottom.removeFromLeft (100));
+    layerLengthLabel.setBounds (bottom.removeFromLeft (80));
+    layerLengthSlider.setBounds (bottom.removeFromLeft (180));
 
     grid.setBounds (area);
 }

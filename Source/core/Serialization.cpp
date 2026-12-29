@@ -49,7 +49,7 @@ void from_json (const json& j, Layer& layer)
     j.at ("muted").get_to (layer.muted);
     j.at ("steps").get_to (layer.steps);
 
-    layer.steps.resize (static_cast<std::size_t> (layer.lengthInSteps));
+    layer.steps.resize (static_cast<std::size_t> (layer.maxLengthInSteps));
 }
 
 void to_json (json& j, const Step& step)
