@@ -73,6 +73,12 @@ void LayerGrid::setCellNote (std::size_t layerIndex, int step, const std::option
     repaint();
 }
 
+void LayerGrid::setCellGateLength (std::size_t layerIndex, int step, const double gateInSteps)
+{
+    song.layers[layerIndex].steps[step].gateInSteps = gateInSteps;
+    repaint();
+}
+
 int LayerGrid::maxSteps() const
 {
     int steps = 1;
@@ -167,6 +173,50 @@ void LayerGrid::paint (juce::Graphics& g)
                 g.drawRoundedRectangle (cell.reduced (1.0f), 4.0f, 2.0f);
             }
         }
+
+        paintGateBars (g, row);
+    }
+}
+
+// Draws a strip along the bottom of each note showing how long it sounds. A
+// gate of exactly one step gets no strip, so a plain cell means a full step.
+void LayerGrid::paintGateBars (juce::Graphics& g, std::size_t row) const
+{
+    const auto layerIndex = shownLayers[row];
+    const auto& layer = song.layers[layerIndex];
+    const auto colour = theme.layerColour (layerIndex).withMultipliedAlpha (layer.muted ? 0.35f : 1.0f);
+
+    const auto hasNote = [&layer] (int step) {
+        return layer.steps[step].enabled && layer.steps[step].note.has_value();
+    };
+
+    for (int step = 0; step < layer.lengthInSteps; ++step)
+    {
+        const auto gate = layer.steps[step].gateInSteps;
+        if (! hasNote (step) || juce::exactlyEqual (gate, 1.0))
+            continue;
+
+        // One piece of the strip per cell the note reaches, wrapping at the
+        // end of the loop and stopping at the next note.
+        for (int offset = 0; offset < layer.lengthInSteps && offset < gate; ++offset)
+        {
+            const auto current = (step + offset) % layer.lengthInSteps;
+            if (offset > 0 && hasNote (current))
+                break;
+
+            const auto cell = cellBounds (row, current);
+            const auto fraction = static_cast<float> (std::min (gate - offset, 1.0));
+            auto strip = cell.withTrimmedTop (cell.getHeight() - 10.0f)
+                             .withHeight (5.0f)
+                             .withWidth (cell.getWidth() * fraction);
+
+            // Reach back over the gap so the strip looks continuous.
+            if (offset > 0 && current > 0)
+                strip.setLeft (cellBounds (row, current - 1).getRight());
+
+            g.setColour (layer.steps[current].enabled ? colour.contrasting() : colour);
+            g.fillRect (strip);
+        }
     }
 }
 
@@ -174,10 +224,7 @@ void LayerGrid::paint (juce::Graphics& g)
 void LayerGrid::clearLayer()
 {
     for (auto& step : song.layers[selectedLayer.value()].steps)
-    {
-        step.note = std::nullopt;
-        step.enabled = false;
-    }
+        step = Step {};
     repaint();
 }
 
@@ -224,40 +271,34 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
         }
         else if (e.mods.isLeftButtonDown())
         {
-            // show the note selector
+            const auto layerIndex = hit->layerIndex;
+            const auto step = *hit->step;
+            const auto currentNote = song.layers[layerIndex].steps[step].note;
+            const auto currentGate = song.layers[layerIndex].steps[step].gateInSteps;
+
+            // show the note selector, item IDs are 1 + the pitch class (C = 0)
             juce::PopupMenu noteSelector;
             noteSelector.addItem (-1, "<empty>");
             noteSelector.addSeparator();
-            noteSelector.addItem (1, "C");
-            noteSelector.addItem (2, "C#");
-            noteSelector.addItem (3, "D");
-            noteSelector.addItem (4, "D#");
-            noteSelector.addItem (5, "E");
-            noteSelector.addItem (6, "F");
-            noteSelector.addItem (7, "F#");
-            noteSelector.addItem (8, "G");
-            noteSelector.addItem (9, "G#");
-            noteSelector.addItem (10, "A");
-            noteSelector.addItem (11, "A#");
-            noteSelector.addItem (12, "B");
+            for (int pitchClass = 0; pitchClass < 12; ++pitchClass)
+                noteSelector.addItem (1 + pitchClass, juce::MidiMessage::getMidiNoteName (pitchClass, true, false, 4), true,
+                                      currentNote.has_value() && *currentNote % 12 == pitchClass);
 
+            // item IDs are 1000 + the octave (middle C = C4)
             juce::PopupMenu octaveSelector;
-            octaveSelector.addItem (1000, "0");
-            octaveSelector.addItem (1001, "1");
-            octaveSelector.addItem (1002, "2");
-            octaveSelector.addItem (1003, "3");
-            octaveSelector.addItem (1004, "4");
-            octaveSelector.addItem (1005, "5");
-            octaveSelector.addItem (1006, "6");
-            octaveSelector.addItem (1007, "7");
-            octaveSelector.addItem (1008, "8");
-
+            for (int octave = 0; octave <= 8; ++octave)
+                octaveSelector.addItem (1000 + octave, juce::String (octave), true,
+                                        currentNote.has_value() && *currentNote / 12 - 1 == octave);
             noteSelector.addSeparator();
             noteSelector.addSubMenu ("Octave", octaveSelector);
 
-            const auto layerIndex = hit->layerIndex;
-            const auto step = *hit->step;
-            auto currentNote = song.layers[layerIndex].steps[step].note;
+            // item IDs are 2000 + the gate as a percentage of a step
+            juce::PopupMenu gateSelector;
+            for (const int percent : { 25, 50, 75, 100, 150, 200, 300, 400 })
+                gateSelector.addItem (2000 + percent, juce::String (percent) + "%", true,
+                                      juce::exactlyEqual (currentGate, percent / 100.0));
+            noteSelector.addSeparator();
+            noteSelector.addSubMenu ("Gate length", gateSelector, currentNote.has_value());
 
             auto options = juce::PopupMenu::Options();
             if (song.layers[layerIndex].steps[step].note.has_value())
@@ -278,8 +319,15 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
                     bool turnOnCell = false; // auto enable the cell if brand new note
 
-                    // handle an octave change
-                    if (result >= 1000)
+                    // handle a gate change
+                    if (result >= 2025)
+                    {
+                        auto gateInSteps = (result - 2000) / 100.0;
+                        setCellGateLength (layerIndex, step, gateInSteps);
+                        return;
+                    }
+                    // octave change
+                    else if (result >= 1000 && result < 2000)
                     {
                         if (! currentNote.has_value())
                         {

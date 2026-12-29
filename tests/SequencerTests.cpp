@@ -18,6 +18,7 @@ TEST_CASE ("render starts a note on its step", "[render]")
     REQUIRE (out.size() == 1);
     CHECK (out[0].event == strata::MidiEvent::noteOn (240, 1, 60, 100));
 
+    sequencer.allNotesOff (song, 242, out);
     out.clear();
     sequencer.render (song, { 4078, 4082 }, out); // second time around the loop
     REQUIRE (out.size() == 1);
@@ -95,4 +96,22 @@ TEST_CASE ("allNotesOff stops whatever is still sounding", "[render]")
     out.clear();
     sequencer.render (song, { 300, 480 }, out); // nothing left to stop
     CHECK (out.empty());
+}
+
+TEST_CASE ("repeating a held note stops it first", "[render]")
+{
+    strata::Song song;
+    song.layers.emplace_back();
+    song.layers[0].steps[1] = { true, 60, 2.5 };
+    song.layers[0].steps[2] = { true, 60, 1.0 };
+
+    strata::Sequencer sequencer;
+    std::vector<strata::ScheduledEvent> out;
+    sequencer.render (song, { 0, 1500 }, out);
+
+    REQUIRE (out.size() == 4);
+    CHECK (out[0].event == strata::MidiEvent::noteOn (240, 1, 60, 100));
+    CHECK (out[1].event == strata::MidiEvent::noteOff (480, 1, 60));
+    CHECK (out[2].event == strata::MidiEvent::noteOn (480, 1, 60, 100));
+    CHECK (out[3].event == strata::MidiEvent::noteOff (720, 1, 60));
 }

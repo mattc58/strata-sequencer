@@ -28,6 +28,7 @@ struct Step
 {
     bool enabled = false;
     std::optional<int> note;
+    double gateInSteps = 0.5;
 };
 
 struct Layer
