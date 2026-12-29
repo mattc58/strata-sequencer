@@ -120,6 +120,10 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
 
     addAndMakeVisible (layerLengthLabel);
     layerLengthSlider.setRange (1.0, Layer::maxLengthInSteps, 1.0);
+    layerLengthSlider.onValueChange = [this] {
+        this->selectedLayer().lengthInSteps = static_cast<int>(this->layerLengthSlider.getValue());
+        grid.repaint();
+    };
     addAndMakeVisible (layerLengthSlider);
 
     for (int channel = 1; channel <= 16; ++channel)
@@ -247,11 +251,6 @@ void MainComponent::refreshInspector()
     channelBox.setSelectedId (layer.destination.channel, juce::dontSendNotification);
 
     layerLengthSlider.setValue(layer.lengthInSteps, juce::dontSendNotification);
-    layerLengthSlider.onValueChange = [this] {
-        auto& l = this->song.layers[this->selectedLayerIndex];
-        l.lengthInSteps = static_cast<int>(this->layerLengthSlider.getValue());
-        repaint();
-    };
 }
 
 void MainComponent::togglePlayback()
@@ -329,7 +328,8 @@ void MainComponent::resized()
     testNoteButton.setBounds (bottom.removeFromLeft (100));
     bottom.removeFromLeft (16);
     clearLayerButton.setBounds (bottom.removeFromLeft (100));
-    layerLengthLabel.setBounds (bottom.removeFromLeft (80));
+    bottom.removeFromLeft (16);
+    layerLengthLabel.setBounds (bottom.removeFromLeft (100));
     layerLengthSlider.setBounds (bottom.removeFromLeft (180));
 
     grid.setBounds (area);
