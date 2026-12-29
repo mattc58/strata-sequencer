@@ -68,6 +68,8 @@ private:
     juce::ComboBox channelBox;
     juce::TextButton testNoteButton { "Test note" };
     juce::TextButton clearLayerButton { "Clear" };
+    juce::Label layerLengthLabel { {}, "Layer Length" };
+    juce::Slider layerLengthSlider;
 
     std::size_t selectedLayerIndex = 0;
 

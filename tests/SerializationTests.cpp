@@ -48,7 +48,7 @@ TEST_CASE ("a song survives save and load", "[serialization]")
         CHECK (after.lengthInSteps == before.lengthInSteps);
         CHECK (after.ticksPerStep == before.ticksPerStep);
         CHECK (after.muted == before.muted);
-        REQUIRE (after.steps.size() == before.steps.size());
+        REQUIRE (after.steps.size() == song.layers[i].maxLengthInSteps);
 
         for (std::size_t s = 0; s < before.steps.size(); ++s)
         {

@@ -37,6 +37,7 @@ struct Layer
     MidiDestination destination;
     LayerModeKind mode = LayerModeKind::Standard;
 
+    static constexpr int maxLengthInSteps = 32;
     int lengthInSteps = 16;
     Tick ticksPerStep = kTicksPerQuarter / 4; // 16th notes
 
@@ -50,7 +51,7 @@ struct Layer
     //  - Where do per-mode settings live (arp rate/pattern, generator seed)?
     std::vector<Step> steps;
 
-    Layer() : steps (static_cast<std::size_t> (lengthInSteps)) {}
+    Layer() : steps (static_cast<std::size_t> (maxLengthInSteps)) {}
 };
 
 // serialization functions
