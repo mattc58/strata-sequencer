@@ -1,4 +1,5 @@
 #include "app/NoteGrid.h"
+#include "app/NoteMenu.h"
 
 #include <cstddef>
 #include <juce_audio_basics/juce_audio_basics.h>
@@ -61,11 +62,26 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
         for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
             if (cellBounds (row, step).contains (e.position))
             {
-                auto& s = layer.steps[static_cast<std::size_t> (step)];
-                const int octave = s.note.value_or (60) / 12;
-                s.note = octave * 12 + (11 - row);
-                s.enabled = true;
+                auto& s = layer.steps[step];
+                const bool isLit = s.note.has_value() && *s.note % 12 == 11 - row;
+
+                if (e.mods.isPopupMenu())
+                {
+                    if (isLit)
+                        s.enabled = ! s.enabled;
+                }
+                else if (isLit)
+                {
+                    showNoteMenu (song, layerIndex, step, [this] { repaint(); });
+                }
+                else
+                {
+                    const int octave = s.note.value_or (60) / 12;
+                    s.note = octave * 12 + (11 - row);
+                    s.enabled = true;
+                }
                 repaint();
+                return;
             }
 }
 
