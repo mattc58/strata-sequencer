@@ -9,6 +9,7 @@
 #include "core/Layer.h"
 #include "core/Song.h"
 
+#include <cstddef>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <functional>
@@ -32,7 +33,7 @@ public:
     void setSelectedLayer (std::optional<std::size_t> layerIndex);
 
     /** Step index to highlight as the playhead, or nullopt when stopped. */
-    void setPlayheadStep (std::optional<int> step);
+    void setPlayheadStep (std::optional<std::size_t> step);
 
     /** Supplies the text shown under a layer's name, e.g. "Muse · ch 1". */
     std::function<juce::String (const Layer&)> describeDestination;
@@ -42,6 +43,8 @@ public:
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
+    std::function<void (std::size_t layerIndex)> onLayerOpened;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
 
     void clearLayer();
 
@@ -50,18 +53,16 @@ private:
     struct Hit
     {
         std::size_t layerIndex;
-        std::optional<int> step; // nullopt = the row header
+        std::optional<std::size_t> step; // nullopt = the row header
     };
 
     [[nodiscard]] std::optional<Hit> findHit (juce::Point<float> position) const;
     [[nodiscard]] juce::Rectangle<float> rowBounds (std::size_t row) const;
-    [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, int step) const;
+    [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, std::size_t step) const;
     void paintGateBars (juce::Graphics& g, std::size_t row) const;
-    [[nodiscard]] int maxSteps() const;
-    [[nodiscard]] bool cellIsOn (std::size_t layerIndex, int step) const;
-    void setCell (std::size_t layerIndex, int step, bool on);
-    void setCellNote (std::size_t layerIndex, int step, std::optional<int> note);
-    void setCellGateLength (std::size_t layerIndex, int step, double gateInSteps);
+    [[nodiscard]] std::size_t maxSteps() const;
+    [[nodiscard]] bool cellIsOn (std::size_t layerIndex, std::size_t step) const;
+    void setCell (std::size_t layerIndex, std::size_t step, bool on);
     void toggleCellState(const std::optional<LayerGrid::Hit> hit);
 
     Song& song;
@@ -69,7 +70,7 @@ private:
 
     std::vector<std::size_t> shownLayers;
     std::optional<std::size_t> selectedLayer;
-    std::optional<int> playheadStep;
+    std::optional<std::size_t> playheadStep;
 
     bool dragPaintValue = true;
 

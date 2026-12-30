@@ -73,6 +73,8 @@ if(STRATA_BUILD_APP)
         Source/app/LayerGrid.cpp
         Source/app/MidiOutputManager.cpp
         Source/app/PlaybackEngine.cpp
+        Source/app/NoteGrid.cpp
+        Source/app/NoteMenu.cpp
     )
 
     target_compile_definitions(StrataSequencer PRIVATE

@@ -6,6 +6,7 @@
 
 #include "core/Types.h"
 
+#include <cstddef>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
@@ -37,8 +38,8 @@ struct Layer
     MidiDestination destination;
     LayerModeKind mode = LayerModeKind::Standard;
 
-    static constexpr int maxLengthInSteps = 32;
-    int lengthInSteps = 16;
+    static constexpr std::size_t maxLengthInSteps = 32;
+    std::size_t lengthInSteps = 16;
     Tick ticksPerStep = kTicksPerQuarter / 4; // 16th notes
 
     bool muted = false;
