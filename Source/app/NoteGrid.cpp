@@ -42,6 +42,12 @@ void NoteGrid::paint (juce::Graphics& g)
                 g.setColour (fill.contrasting());
                 g.drawText (juce::MidiMessage::getMidiNoteName (*s.note, true, true, 4), cell, juce::Justification::centred);
             }
+
+            if (playheadStep && *playheadStep % layer.lengthInSteps == step)
+            {
+                g.setColour (theme.playhead);
+                g.drawRoundedRectangle (cell.reduced (1.0f), 4.0f, 2.0f);
+            }
         }
     }
 }
@@ -60,6 +66,15 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
                 s.enabled = true;
                 repaint();
             }
+}
+
+void NoteGrid::setPlayheadStep (std::optional<int> step)
+{
+    if (step != playheadStep)
+    {
+        playheadStep = step;
+        repaint();
+    }
 }
 
 } // namespace strata

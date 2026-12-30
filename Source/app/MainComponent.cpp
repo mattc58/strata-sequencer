@@ -1,5 +1,6 @@
 
 #include <nlohmann/json.hpp>
+#include <optional>
 
 #include "app/MainComponent.h"
 #include "app/PlaybackEngine.h"
@@ -277,6 +278,7 @@ void MainComponent::togglePlayback()
         startTimerHz (60);
         playButton.setButtonText ("Stop");
         layerGrid.setPlayheadStep (0);
+        noteGrid.setPlayheadStep (0);
 
         playbackEngine.start (song.bpm);
     }
@@ -288,6 +290,7 @@ void MainComponent::togglePlayback()
 
         playButton.setButtonText ("Play");
         layerGrid.setPlayheadStep (std::nullopt);
+        noteGrid.setPlayheadStep (std::nullopt);
     }
 }
 
@@ -297,6 +300,7 @@ void MainComponent::timerCallback()
     // support for different ticksPerStep
     auto position = playbackEngine.position() / (kTicksPerQuarter / 4);
     layerGrid.setPlayheadStep (static_cast<int> (position));
+    noteGrid.setPlayheadStep (static_cast<int> (position));
 }
 
 void MainComponent::paint (juce::Graphics& g)

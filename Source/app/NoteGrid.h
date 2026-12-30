@@ -16,6 +16,9 @@ public:
     void setLayer (std::size_t index) { layerIndex = index; repaint(); }
     void setTheme (const Theme& t) { theme = t; repaint(); }
 
+    /** Step index to highlight as the playhead, or nullopt when stopped. */
+    void setPlayheadStep (std::optional<int> step);
+
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
 
@@ -25,6 +28,7 @@ private:
     Song& song;
     Theme theme = Theme::night();
     std::size_t layerIndex = 0;
+    std::optional<int> playheadStep;
 
     static constexpr float labelWidth = 48.0f;
 };
