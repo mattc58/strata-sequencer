@@ -1,6 +1,7 @@
 #include "Layer.h"
 #include "Song.h"
 
+#include <cstddef>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
@@ -47,7 +48,7 @@ void from_json (const json& j, Layer& layer)
     j.at ("destination_portId").get_to (layer.destination.portId);
     j.at ("mode").get_to (layer.mode);
     j.at ("lengthInSteps").get_to (layer.lengthInSteps);
-    layer.lengthInSteps = std::clamp(layer.lengthInSteps, 1, Layer::maxLengthInSteps);
+    layer.lengthInSteps = std::clamp(layer.lengthInSteps, static_cast<std::size_t>(1), Layer::maxLengthInSteps);
     j.at ("ticksPerStep").get_to (layer.ticksPerStep);
     j.at ("muted").get_to (layer.muted);
     j.at ("steps").get_to (layer.steps);

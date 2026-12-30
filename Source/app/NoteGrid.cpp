@@ -1,11 +1,12 @@
 #include "app/NoteGrid.h"
 
+#include <cstddef>
 #include <juce_audio_basics/juce_audio_basics.h>
 
 namespace strata
 {
 
-juce::Rectangle<float> NoteGrid::cellBounds (int row, int step) const
+juce::Rectangle<float> NoteGrid::cellBounds (int row, std::size_t step) const
 {
     const auto area = getLocalBounds().toFloat().reduced (12.0f).withTrimmedLeft (labelWidth);
     const auto w = area.getWidth() / static_cast<float> (song.layers[layerIndex].lengthInSteps);
@@ -26,7 +27,7 @@ void NoteGrid::paint (juce::Graphics& g)
         g.drawText (juce::MidiMessage::getMidiNoteName (pitchClass, true, false, 4),
                     cellBounds (row, 0).withX (12.0f).withWidth (labelWidth), juce::Justification::centred);
 
-        for (int step = 0; step < layer.lengthInSteps; ++step)
+        for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
         {
             const auto& s = layer.steps[static_cast<std::size_t> (step)];
             const bool hasNote = s.note.has_value() && *s.note % 12 == pitchClass;
@@ -57,7 +58,7 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
     auto& layer = currentLayer();
 
     for (int row = 0; row < 12; ++row)
-        for (int step = 0; step < layer.lengthInSteps; ++step)
+        for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
             if (cellBounds (row, step).contains (e.position))
             {
                 auto& s = layer.steps[static_cast<std::size_t> (step)];

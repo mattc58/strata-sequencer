@@ -1,6 +1,9 @@
 #include "app/LayerGrid.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <iterator>
+#include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_basics/juce_audio_basics.h>
 
 namespace strata
@@ -62,12 +65,12 @@ void LayerGrid::setPlayheadStep (std::optional<int> step)
     }
 }
 
-bool LayerGrid::cellIsOn (std::size_t layerIndex, int step) const
+bool LayerGrid::cellIsOn (std::size_t layerIndex, std::size_t step) const
 {
     return song.layers[layerIndex].steps[step].enabled;
 }
 
-void LayerGrid::setCell (std::size_t layerIndex, int step, bool on)
+void LayerGrid::setCell (std::size_t layerIndex, std::size_t step, bool on)
 {
     if (cellIsOn (layerIndex, step) != on)
     {
@@ -76,21 +79,21 @@ void LayerGrid::setCell (std::size_t layerIndex, int step, bool on)
     }
 }
 
-void LayerGrid::setCellNote (std::size_t layerIndex, int step, const std::optional<int> note)
+void LayerGrid::setCellNote (std::size_t layerIndex, std::size_t step, const std::optional<int> note)
 {
     song.layers[layerIndex].steps[step].note = note;
     repaint();
 }
 
-void LayerGrid::setCellGateLength (std::size_t layerIndex, int step, const double gateInSteps)
+void LayerGrid::setCellGateLength (std::size_t layerIndex, std::size_t step, const double gateInSteps)
 {
     song.layers[layerIndex].steps[step].gateInSteps = gateInSteps;
     repaint();
 }
 
-int LayerGrid::maxSteps() const
+std::size_t LayerGrid::maxSteps() const
 {
-    int steps = 1;
+    std::size_t steps = 1;
     for (auto index : shownLayers)
         steps = std::max (steps, song.layers[index].lengthInSteps);
     return steps;
@@ -104,7 +107,7 @@ juce::Rectangle<float> LayerGrid::rowBounds (std::size_t row) const
     return { area.getX(), area.getY() + rowHeight * static_cast<float> (row), area.getWidth(), rowHeight };
 }
 
-juce::Rectangle<float> LayerGrid::cellBounds (std::size_t row, int step) const
+juce::Rectangle<float> LayerGrid::cellBounds (std::size_t row, std::size_t step) const
 {
     // All rows share the column width of the longest visible layer, so steps
     // line up vertically; shorter layers simply end early.
@@ -157,7 +160,7 @@ void LayerGrid::paint (juce::Graphics& g)
         }
 
         // Cells.
-        for (int step = 0; step < layer.lengthInSteps; ++step)
+        for (size_t step = 0; step < layer.lengthInSteps; ++step)
         {
             const auto cell = cellBounds (row, step);
             const bool on = cellIsOn (layerIndex, step);
@@ -195,11 +198,11 @@ void LayerGrid::paintGateBars (juce::Graphics& g, std::size_t row) const
     const auto& layer = song.layers[layerIndex];
     const auto colour = theme.layerColour (layerIndex).withMultipliedAlpha (layer.muted ? 0.35f : 1.0f);
 
-    const auto hasNote = [&layer] (int step) {
+    const auto hasNote = [&layer] (size_t step) {
         return layer.steps[step].enabled && layer.steps[step].note.has_value();
     };
 
-    for (int step = 0; step < layer.lengthInSteps; ++step)
+    for (size_t step = 0; step < layer.lengthInSteps; ++step)
     {
         const auto gate = layer.steps[step].gateInSteps;
         if (! hasNote (step) || juce::exactlyEqual (gate, 1.0))
@@ -207,14 +210,14 @@ void LayerGrid::paintGateBars (juce::Graphics& g, std::size_t row) const
 
         // One piece of the strip per cell the note reaches, wrapping at the
         // end of the loop and stopping at the next note.
-        for (int offset = 0; offset < layer.lengthInSteps && offset < gate; ++offset)
+        for (std::size_t offset = 0; offset < layer.lengthInSteps && static_cast<double>(offset) < gate; ++offset)
         {
             const auto current = (step + offset) % layer.lengthInSteps;
             if (offset > 0 && hasNote (current))
                 break;
 
             const auto cell = cellBounds (row, current);
-            const auto fraction = static_cast<float> (std::min (gate - offset, 1.0));
+            const auto fraction = static_cast<float> (std::min (gate - static_cast<double>(offset), 1.0));
             auto strip = cell.withTrimmedTop (cell.getHeight() - 10.0f)
                              .withHeight (5.0f)
                              .withWidth (cell.getWidth() * fraction);
@@ -250,7 +253,7 @@ std::optional<LayerGrid::Hit> LayerGrid::findHit (juce::Point<float> position) c
             return Hit { layerIndex, std::nullopt };
 
         const auto steps = song.layers[layerIndex].lengthInSteps;
-        for (int step = 0; step < steps; ++step)
+        for (std::size_t step = 0; step < steps; ++step)
             if (cellBounds (row, step).expanded (cellGap * 0.5f).contains (position))
                 return Hit { layerIndex, step };
 

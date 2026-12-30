@@ -9,6 +9,8 @@
 #include "core/Layer.h"
 #include "core/Song.h"
 
+#include <cstddef>
+#include <iterator>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <functional>
@@ -52,18 +54,18 @@ private:
     struct Hit
     {
         std::size_t layerIndex;
-        std::optional<int> step; // nullopt = the row header
+        std::optional<std::size_t> step; // nullopt = the row header
     };
 
     [[nodiscard]] std::optional<Hit> findHit (juce::Point<float> position) const;
     [[nodiscard]] juce::Rectangle<float> rowBounds (std::size_t row) const;
-    [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, int step) const;
+    [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, std::size_t step) const;
     void paintGateBars (juce::Graphics& g, std::size_t row) const;
-    [[nodiscard]] int maxSteps() const;
-    [[nodiscard]] bool cellIsOn (std::size_t layerIndex, int step) const;
-    void setCell (std::size_t layerIndex, int step, bool on);
-    void setCellNote (std::size_t layerIndex, int step, std::optional<int> note);
-    void setCellGateLength (std::size_t layerIndex, int step, double gateInSteps);
+    [[nodiscard]] std::size_t maxSteps() const;
+    [[nodiscard]] bool cellIsOn (std::size_t layerIndex, std::size_t step) const;
+    void setCell (std::size_t layerIndex, std::size_t step, bool on);
+    void setCellNote (std::size_t layerIndex, std::size_t step, std::optional<int> note);
+    void setCellGateLength (std::size_t layerIndex, std::size_t step, double gateInSteps);
     void toggleCellState(const std::optional<LayerGrid::Hit> hit);
 
     Song& song;
@@ -71,7 +73,7 @@ private:
 
     std::vector<std::size_t> shownLayers;
     std::optional<std::size_t> selectedLayer;
-    std::optional<int> playheadStep;
+    std::optional<std::size_t> playheadStep;
 
     bool dragPaintValue = true;
 

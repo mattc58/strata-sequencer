@@ -26,12 +26,12 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
 
 private:
-    juce::Rectangle<float> cellBounds (int row, int step) const;
+    juce::Rectangle<float> cellBounds (int row, std::size_t step) const;
 
     Song& song;
     Theme theme = Theme::night();
     std::size_t layerIndex = 0;
-    std::optional<int> playheadStep;
+    std::optional<std::size_t> playheadStep;
 
     static constexpr float labelWidth = 48.0f;
 

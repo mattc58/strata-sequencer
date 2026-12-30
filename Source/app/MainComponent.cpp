@@ -1,4 +1,5 @@
 
+#include <cstddef>
 #include <nlohmann/json.hpp>
 #include <optional>
 
@@ -131,7 +132,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     addAndMakeVisible (layerLengthLabel);
     layerLengthSlider.setRange (1.0, Layer::maxLengthInSteps, 1.0);
     layerLengthSlider.onValueChange = [this] {
-        this->selectedLayer().lengthInSteps = static_cast<int>(this->layerLengthSlider.getValue());
+        this->selectedLayer().lengthInSteps = static_cast<std::size_t>(this->layerLengthSlider.getValue());
         layerGrid.repaint();
         noteGrid.repaint();
     };
@@ -267,7 +268,7 @@ void MainComponent::refreshInspector()
     outputBox.setSelectedItemIndex (selectedIndex, juce::dontSendNotification);
     channelBox.setSelectedId (layer.destination.channel, juce::dontSendNotification);
 
-    layerLengthSlider.setValue(layer.lengthInSteps, juce::dontSendNotification);
+    layerLengthSlider.setValue(static_cast<double>(layer.lengthInSteps), juce::dontSendNotification);
 }
 
 void MainComponent::togglePlayback()
