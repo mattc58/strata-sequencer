@@ -132,6 +132,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     layerLengthSlider.onValueChange = [this] {
         this->selectedLayer().lengthInSteps = static_cast<int>(this->layerLengthSlider.getValue());
         layerGrid.repaint();
+        noteGrid.repaint();
     };
     addAndMakeVisible (layerLengthSlider);
 
@@ -151,7 +152,10 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
         layerGrid.repaint();
     };
     testNoteButton.onClick = [this] { midiOutputs.sendTestNote (selectedLayer().destination); };
-    clearLayerButton.onClick = [this] { layerGrid.clearLayer(); };
+    clearLayerButton.onClick = [this] {
+        layerGrid.clearLayer();
+        noteGrid.repaint();
+    };
 
     midiOutputs.onPortsChanged = [this] {
         refreshOutputChoices();
@@ -201,6 +205,7 @@ void MainComponent::applyTheme (const Theme& newTheme)
     sendLookAndFeelChange();
 
     layerGrid.setTheme (theme);
+    noteGrid.setTheme (theme);
     themeButton.setButtonText ("Theme: " + theme.name);
     titleLabel.setColour (juce::Label::textColourId, theme.accent);
 
@@ -344,6 +349,7 @@ void MainComponent::resized()
     layerLengthSlider.setBounds (bottom.removeFromLeft (180));
 
     layerGrid.setBounds (area);
+    noteGrid.setBounds (area);
 }
 
 } // namespace strata
