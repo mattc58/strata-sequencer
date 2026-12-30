@@ -1,5 +1,6 @@
 
 #include <cstddef>
+#include <iterator>
 #include <nlohmann/json.hpp>
 #include <optional>
 
@@ -300,8 +301,8 @@ void MainComponent::timerCallback()
     // NOTE: this assumes 16th note steps, which won't be the case when I add
     // support for different ticksPerStep
     auto position = playbackEngine.position() / (kTicksPerQuarter / 4);
-    layerGrid.setPlayheadStep (static_cast<int> (position));
-    noteGrid.setPlayheadStep (static_cast<int> (position));
+    layerGrid.setPlayheadStep (static_cast<std::size_t> (position));
+    noteGrid.setPlayheadStep (static_cast<std::size_t> (position));
 }
 
 void MainComponent::paint (juce::Graphics& g)
