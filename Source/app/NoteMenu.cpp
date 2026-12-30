@@ -90,6 +90,8 @@ void showNoteMenu (Song& song, std::size_t layerIndex, std::size_t step, std::fu
             if (turnOnCell)
                 s.enabled = true;
         }
+
+        onChange();
     });
 }
 

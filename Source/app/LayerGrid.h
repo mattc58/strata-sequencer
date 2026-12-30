@@ -64,8 +64,6 @@ private:
     [[nodiscard]] std::size_t maxSteps() const;
     [[nodiscard]] bool cellIsOn (std::size_t layerIndex, std::size_t step) const;
     void setCell (std::size_t layerIndex, std::size_t step, bool on);
-    void setCellNote (std::size_t layerIndex, std::size_t step, std::optional<int> note);
-    void setCellGateLength (std::size_t layerIndex, std::size_t step, double gateInSteps);
     void toggleCellState(const std::optional<LayerGrid::Hit> hit);
 
     Song& song;
