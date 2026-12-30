@@ -69,7 +69,7 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
             }
 }
 
-void NoteGrid::setPlayheadStep (std::optional<int> step)
+void NoteGrid::setPlayheadStep (std::optional<std::size_t> step)
 {
     if (step != playheadStep)
     {

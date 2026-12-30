@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <iterator>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_basics/juce_audio_basics.h>
 
@@ -57,7 +56,7 @@ void LayerGrid::mouseDoubleClick(const juce::MouseEvent& e)
         onLayerOpened (hit->layerIndex);
 }
 
-void LayerGrid::setPlayheadStep (std::optional<int> step)
+void LayerGrid::setPlayheadStep (std::optional<std::size_t> step)
 {
     if (step != playheadStep)
     {

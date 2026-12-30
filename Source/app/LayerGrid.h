@@ -10,7 +10,6 @@
 #include "core/Song.h"
 
 #include <cstddef>
-#include <iterator>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <functional>
@@ -34,7 +33,7 @@ public:
     void setSelectedLayer (std::optional<std::size_t> layerIndex);
 
     /** Step index to highlight as the playhead, or nullopt when stopped. */
-    void setPlayheadStep (std::optional<int> step);
+    void setPlayheadStep (std::optional<std::size_t> step);
 
     /** Supplies the text shown under a layer's name, e.g. "Muse · ch 1". */
     std::function<juce::String (const Layer&)> describeDestination;

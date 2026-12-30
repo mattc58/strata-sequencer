@@ -8,6 +8,6 @@
 namespace strata
 {
 
-void showNoteMenu (Song& , std::size_t , std::size_t , std::function<void()> );
+void showNoteMenu (Song& song, std::size_t layerIndex, std::size_t step, std::function<void()> onChange);
 
 }

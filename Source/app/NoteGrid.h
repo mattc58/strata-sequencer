@@ -3,6 +3,7 @@
 #include "app/Theme.h"
 #include "core/Song.h"
 
+#include <cstddef>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 namespace strata
@@ -20,7 +21,7 @@ public:
     void setTheme (const Theme& t) { theme = t; repaint(); }
 
     /** Step index to highlight as the playhead, or nullopt when stopped. */
-    void setPlayheadStep (std::optional<int> step);
+    void setPlayheadStep (std::optional<std::size_t> step);
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
