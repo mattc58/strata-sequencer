@@ -16,7 +16,7 @@ juce::Rectangle<float> NoteGrid::cellBounds (int row, int step) const
 void NoteGrid::paint (juce::Graphics& g)
 {
     g.fillAll (theme.background);
-    const auto& layer = song.layers[layerIndex];
+    const auto& layer = currentLayer();
     const auto colour = theme.layerColour (layerIndex);
 
     for (int row = 0; row < 12; ++row)
@@ -54,7 +54,7 @@ void NoteGrid::paint (juce::Graphics& g)
 
 void NoteGrid::mouseDown (const juce::MouseEvent& e)
 {
-    auto& layer = song.layers[layerIndex];
+    auto& layer = currentLayer();
 
     for (int row = 0; row < 12; ++row)
         for (int step = 0; step < layer.lengthInSteps; ++step)

@@ -13,7 +13,10 @@ class NoteGrid final : public juce::Component
 public:
     explicit NoteGrid (Song& s) : song (s) {}
 
-    void setLayer (std::size_t index) { layerIndex = index; repaint(); }
+    void setLayer (std::size_t index) {
+        layerIndex = index;
+        repaint();
+    }
     void setTheme (const Theme& t) { theme = t; repaint(); }
 
     /** Step index to highlight as the playhead, or nullopt when stopped. */
@@ -31,6 +34,8 @@ private:
     std::optional<int> playheadStep;
 
     static constexpr float labelWidth = 48.0f;
+
+    [[nodiscard]] Layer& currentLayer() { return song.layers[layerIndex]; }
 };
 
 } // namespace strata
