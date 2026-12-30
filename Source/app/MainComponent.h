@@ -2,6 +2,7 @@
 
 #include "app/LayerGrid.h"
 #include "app/MidiOutputManager.h"
+#include "app/NoteGrid.h"
 #include "app/PlaybackEngine.h"
 #include "app/Theme.h"
 #include "core/Layer.h"
@@ -58,7 +59,8 @@ private:
     juce::TextButton themeButton;
     juce::TextButton panicButton { "Panic" };
 
-    LayerGrid grid { song };
+    LayerGrid layerGrid { song };
+    NoteGrid noteGrid { song };
 
     // Bottom inspector
     juce::Label inspectorTitle;

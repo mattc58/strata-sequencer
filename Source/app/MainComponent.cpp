@@ -101,12 +101,21 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     addAndMakeVisible (panicButton);
 
     // --- Grid --------------------------------------------------------------
-    grid.describeDestination = [this] (const Layer& layer) {
+    layerGrid.describeDestination = [this] (const Layer& layer) {
         return midiOutputs.displayName (juce::String (layer.destination.portId))
                + "  ·  ch " + juce::String (layer.destination.channel);
     };
-    grid.onLayerSelected = [this] (std::size_t index) { selectLayer (index); };
-    addAndMakeVisible (grid);
+    layerGrid.onLayerSelected = [this] (std::size_t index) { selectLayer (index); };
+
+    // handle the "show note grid" action
+    layerGrid.onLayerOpened = [this] (std::size_t index) {
+        noteGrid.setLayer (index);
+        layerGrid.setVisible (false);
+        noteGrid.setVisible (true);
+    };
+    addChildComponent (noteGrid);
+
+    addAndMakeVisible (layerGrid);
 
     // --- Inspector ---------------------------------------------------------
     inspectorTitle.setFont (juce::FontOptions (16.0f, juce::Font::bold));
@@ -122,7 +131,7 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
     layerLengthSlider.setRange (1.0, Layer::maxLengthInSteps, 1.0);
     layerLengthSlider.onValueChange = [this] {
         this->selectedLayer().lengthInSteps = static_cast<int>(this->layerLengthSlider.getValue());
-        grid.repaint();
+        layerGrid.repaint();
     };
     addAndMakeVisible (layerLengthSlider);
 
@@ -134,19 +143,19 @@ MainComponent::MainComponent() : playbackEngine (song, midiOutputs)
         if (index >= 0 && static_cast<std::size_t> (index) < outputChoices.size())
         {
             selectedLayer().destination.portId = outputChoices[static_cast<std::size_t> (index)].id.toStdString();
-            grid.repaint();
+            layerGrid.repaint();
         }
     };
     channelBox.onChange = [this] {
         selectedLayer().destination.channel = channelBox.getSelectedId();
-        grid.repaint();
+        layerGrid.repaint();
     };
     testNoteButton.onClick = [this] { midiOutputs.sendTestNote (selectedLayer().destination); };
-    clearLayerButton.onClick = [this] { grid.clearLayer(); };
+    clearLayerButton.onClick = [this] { layerGrid.clearLayer(); };
 
     midiOutputs.onPortsChanged = [this] {
         refreshOutputChoices();
-        grid.repaint();
+        layerGrid.repaint();
     };
 
     refreshOutputChoices();
@@ -191,7 +200,7 @@ void MainComponent::applyTheme (const Theme& newTheme)
     // tell the child components that its colours have changed.
     sendLookAndFeelChange();
 
-    grid.setTheme (theme);
+    layerGrid.setTheme (theme);
     themeButton.setButtonText ("Theme: " + theme.name);
     titleLabel.setColour (juce::Label::textColourId, theme.accent);
 
@@ -214,13 +223,15 @@ void MainComponent::updateVisibleLayers()
         if (layerToggles[i].getToggleState())
             visible.push_back (i);
 
-    grid.setVisibleLayers (std::move (visible));
+    layerGrid.setVisibleLayers (std::move (visible));
+    noteGrid.setVisible (false);
+    layerGrid.setVisible (true);
 }
 
 void MainComponent::selectLayer (std::size_t layerIndex)
 {
     selectedLayerIndex = layerIndex;
-    grid.setSelectedLayer (layerIndex);
+    layerGrid.setSelectedLayer (layerIndex);
     refreshInspector();
 }
 
@@ -260,7 +271,7 @@ void MainComponent::togglePlayback()
     {
         startTimerHz (60);
         playButton.setButtonText ("Stop");
-        grid.setPlayheadStep (0);
+        layerGrid.setPlayheadStep (0);
 
         playbackEngine.start (song.bpm);
     }
@@ -271,7 +282,7 @@ void MainComponent::togglePlayback()
         playbackEngine.stop();
 
         playButton.setButtonText ("Play");
-        grid.setPlayheadStep (std::nullopt);
+        layerGrid.setPlayheadStep (std::nullopt);
     }
 }
 
@@ -280,7 +291,7 @@ void MainComponent::timerCallback()
     // NOTE: this assumes 16th note steps, which won't be the case when I add
     // support for different ticksPerStep
     auto position = playbackEngine.position() / (kTicksPerQuarter / 4);
-    grid.setPlayheadStep (static_cast<int> (position));
+    layerGrid.setPlayheadStep (static_cast<int> (position));
 }
 
 void MainComponent::paint (juce::Graphics& g)
@@ -332,7 +343,7 @@ void MainComponent::resized()
     layerLengthLabel.setBounds (bottom.removeFromLeft (100));
     layerLengthSlider.setBounds (bottom.removeFromLeft (180));
 
-    grid.setBounds (area);
+    layerGrid.setBounds (area);
 }
 
 } // namespace strata

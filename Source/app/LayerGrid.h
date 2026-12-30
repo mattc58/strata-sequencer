@@ -42,6 +42,8 @@ public:
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
+    std::function<void (std::size_t layerIndex)> onLayerOpened;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
 
     void clearLayer();
 

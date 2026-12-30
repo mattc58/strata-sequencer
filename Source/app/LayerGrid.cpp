@@ -44,6 +44,15 @@ void LayerGrid::setSelectedLayer (std::optional<std::size_t> layerIndex)
     repaint();
 }
 
+// switch views for this layer
+void LayerGrid::mouseDoubleClick(const juce::MouseEvent& e)
+{
+    const auto hit = findHit (e.position);
+
+    if (hit && ! hit->step && onLayerOpened)
+        onLayerOpened (hit->layerIndex);
+}
+
 void LayerGrid::setPlayheadStep (std::optional<int> step)
 {
     if (step != playheadStep)
