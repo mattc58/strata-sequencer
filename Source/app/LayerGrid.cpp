@@ -1,4 +1,5 @@
 #include "app/LayerGrid.h"
+#include "app/GateBars.h"
 #include "app/NoteMenu.h"
 
 #include <algorithm>
@@ -178,46 +179,17 @@ void LayerGrid::paint (juce::Graphics& g)
     }
 }
 
-// Draws a strip along the bottom of each note showing how long it sounds. A
-// gate of exactly one step gets no strip, so a plain cell means a full step.
 void LayerGrid::paintGateBars (juce::Graphics& g, std::size_t row) const
 {
     const auto layerIndex = shownLayers[row];
     const auto& layer = song.layers[layerIndex];
     const auto colour = theme.layerColour (layerIndex).withMultipliedAlpha (layer.muted ? 0.35f : 1.0f);
 
-    const auto hasNote = [&layer] (size_t step) {
-        return layer.steps[step].enabled && layer.steps[step].note.has_value();
-    };
+    const auto cellAt = [this, row] (std::size_t step) { return cellBounds (row, step); };
+    const auto isFilled = [this, layerIndex] (std::size_t step) { return cellIsOn (layerIndex, step); };
 
-    for (size_t step = 0; step < layer.lengthInSteps; ++step)
-    {
-        const auto gate = layer.steps[step].gateInSteps;
-        if (! hasNote (step) || juce::exactlyEqual (gate, 1.0))
-            continue;
-
-        // One piece of the strip per cell the note reaches, wrapping at the
-        // end of the loop and stopping at the next note.
-        for (std::size_t offset = 0; offset < layer.lengthInSteps && static_cast<double>(offset) < gate; ++offset)
-        {
-            const auto current = (step + offset) % layer.lengthInSteps;
-            if (offset > 0 && hasNote (current))
-                break;
-
-            const auto cell = cellBounds (row, current);
-            const auto fraction = static_cast<float> (std::min (gate - static_cast<double>(offset), 1.0));
-            auto strip = cell.withTrimmedTop (cell.getHeight() - 10.0f)
-                             .withHeight (5.0f)
-                             .withWidth (cell.getWidth() * fraction);
-
-            // Reach back over the gap so the strip looks continuous.
-            if (offset > 0 && current > 0)
-                strip.setLeft (cellBounds (row, current - 1).getRight());
-
-            g.setColour (layer.steps[current].enabled ? colour.contrasting() : colour);
-            g.fillRect (strip);
-        }
-    }
+    for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
+        paintGateBar (g, layer, step, colour, cellAt, isFilled);
 }
 
 // clear the currently selected layer's notes
