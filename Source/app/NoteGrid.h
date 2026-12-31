@@ -27,7 +27,7 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
 
 private:
-    juce::Rectangle<float> cellBounds (int row, std::size_t step) const;
+    juce::Rectangle<float> cellBounds (std::size_t row, std::size_t step) const;
 
     Song& song;
     Theme theme = Theme::night();
