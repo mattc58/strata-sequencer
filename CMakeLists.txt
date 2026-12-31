@@ -75,6 +75,7 @@ if(STRATA_BUILD_APP)
         Source/app/PlaybackEngine.cpp
         Source/app/NoteGrid.cpp
         Source/app/NoteMenu.cpp
+        Source/app/GateBars.cpp
     )
 
     target_compile_definitions(StrataSequencer PRIVATE
