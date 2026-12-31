@@ -61,7 +61,6 @@ private:
     [[nodiscard]] juce::Rectangle<float> cellBounds (std::size_t row, std::size_t step) const;
     void paintGateBars (juce::Graphics& g, std::size_t row) const;
     [[nodiscard]] std::size_t maxSteps() const;
-    [[nodiscard]] bool cellIsOn (std::size_t layerIndex, std::size_t step) const;
     void setCell (std::size_t layerIndex, std::size_t step, bool on);
     void toggleCellState(const std::optional<LayerGrid::Hit> hit);
 

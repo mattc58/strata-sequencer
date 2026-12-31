@@ -1,5 +1,6 @@
 #include "app/NoteGrid.h"
 #include "app/NoteMenu.h"
+#include "app/GateBars.h"
 
 #include <cstddef>
 #include <juce_audio_basics/juce_audio_basics.h>
@@ -7,7 +8,7 @@
 namespace strata
 {
 
-juce::Rectangle<float> NoteGrid::cellBounds (int row, std::size_t step) const
+juce::Rectangle<float> NoteGrid::cellBounds (std::size_t row, std::size_t step) const
 {
     const auto area = getLocalBounds().toFloat().reduced (12.0f).withTrimmedLeft (labelWidth);
     const auto w = area.getWidth() / static_cast<float> (song.layers[layerIndex].lengthInSteps);
@@ -21,9 +22,9 @@ void NoteGrid::paint (juce::Graphics& g)
     const auto& layer = currentLayer();
     const auto colour = theme.layerColour (layerIndex);
 
-    for (int row = 0; row < 12; ++row)
+    for (std::size_t row = 0; row < 12; ++row)
     {
-        const int pitchClass = 11 - row;
+        const int pitchClass = 11 - static_cast<int> (row);
         g.setColour (theme.text);
         g.drawText (juce::MidiMessage::getMidiNoteName (pitchClass, true, false, 4),
                     cellBounds (row, 0).withX (12.0f).withWidth (labelWidth), juce::Justification::centred);
@@ -52,18 +53,33 @@ void NoteGrid::paint (juce::Graphics& g)
             }
         }
     }
+
+    for (std::size_t noteStep = 0; noteStep < layer.lengthInSteps; ++noteStep)
+    {
+        const auto& s = layer.steps[static_cast<std::size_t> (noteStep)];
+
+        if (! s.note.has_value())
+            continue;
+
+        const auto row = 11 - (static_cast<std::size_t>(s.note.value()) % 12);
+
+        const auto cellAt = [this, row] (std::size_t rowStep) { return cellBounds (row, rowStep); };
+        const auto isFilled = [this] (std::size_t rowStep) { return this->song.cellIsOn(this->layerIndex, rowStep); };
+
+        paintGateBar (g, layer, noteStep, colour, cellAt, isFilled);
+    }
 }
 
 void NoteGrid::mouseDown (const juce::MouseEvent& e)
 {
     auto& layer = currentLayer();
 
-    for (int row = 0; row < 12; ++row)
+    for (std::size_t row = 0; row < 12; ++row)
         for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
             if (cellBounds (row, step).contains (e.position))
             {
                 auto& s = layer.steps[step];
-                const bool isLit = s.note.has_value() && *s.note % 12 == 11 - row;
+                const bool isLit = s.note.has_value() && *s.note % 12 == 11 - static_cast<int> (row);
 
                 if (e.mods.isPopupMenu())
                 {
@@ -77,7 +93,7 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
                 else
                 {
                     const int octave = s.note.value_or (60) / 12;
-                    s.note = octave * 12 + (11 - row);
+                    s.note = static_cast<size_t> (octave) * 12 + (11 - row);
                     s.enabled = true;
                 }
                 repaint();

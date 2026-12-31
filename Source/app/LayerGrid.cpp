@@ -66,14 +66,9 @@ void LayerGrid::setPlayheadStep (std::optional<std::size_t> step)
     }
 }
 
-bool LayerGrid::cellIsOn (std::size_t layerIndex, std::size_t step) const
-{
-    return song.layers[layerIndex].steps[step].enabled;
-}
-
 void LayerGrid::setCell (std::size_t layerIndex, std::size_t step, bool on)
 {
-    if (cellIsOn (layerIndex, step) != on)
+    if (song.cellIsOn (layerIndex, step) != on)
     {
         song.layers[layerIndex].steps[step].enabled = on;
         repaint();
@@ -152,7 +147,7 @@ void LayerGrid::paint (juce::Graphics& g)
         for (size_t step = 0; step < layer.lengthInSteps; ++step)
         {
             const auto cell = cellBounds (row, step);
-            const bool on = cellIsOn (layerIndex, step);
+            const bool on = song.cellIsOn (layerIndex, step);
             const std::optional<int> note = song.layers[layerIndex].steps[step].note;
             const auto noteName = note.has_value() ? juce::MidiMessage::getMidiNoteName (*note, true,
                                                                                          true, 4)
@@ -186,7 +181,7 @@ void LayerGrid::paintGateBars (juce::Graphics& g, std::size_t row) const
     const auto colour = theme.layerColour (layerIndex).withMultipliedAlpha (layer.muted ? 0.35f : 1.0f);
 
     const auto cellAt = [this, row] (std::size_t step) { return cellBounds (row, step); };
-    const auto isFilled = [this, layerIndex] (std::size_t step) { return cellIsOn (layerIndex, step); };
+    const auto isFilled = [this, layerIndex] (std::size_t step) { return song.cellIsOn (layerIndex, step); };
 
     for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
         paintGateBar (g, layer, step, colour, cellAt, isFilled);
@@ -248,7 +243,7 @@ void LayerGrid::mouseDown (const juce::MouseEvent& e)
 
 void LayerGrid::toggleCellState (const std::optional<LayerGrid::Hit> hit)
 {
-    dragPaintValue = ! cellIsOn (hit->layerIndex, *hit->step);
+    dragPaintValue = ! song.cellIsOn (hit->layerIndex, *hit->step);
     setCell (hit->layerIndex, *hit->step, dragPaintValue);
 }
 

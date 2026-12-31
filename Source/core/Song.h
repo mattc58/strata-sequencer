@@ -16,6 +16,11 @@ struct Song
     std::vector<Layer> layers;
     // TODO(Matt): song-level scale/key, swing, and how layers combine
     // into sections or a song arrangement.
+
+    bool cellIsOn (std::size_t layerIndex, std::size_t step) const
+    {
+        return layers[layerIndex].steps[step].enabled;
+    }
 };
 
 // serialization functions
