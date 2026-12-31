@@ -61,10 +61,13 @@ void NoteGrid::paint (juce::Graphics& g)
         if (! s.note.has_value())
             continue;
 
-        const auto row = 11 - (static_cast<std::size_t>(s.note.value()) % 12);
+        const auto row = 11 - (static_cast<std::size_t> (s.note.value()) % 12);
 
-        const auto cellAt = [this, row] (std::size_t rowStep) { return cellBounds (row, rowStep); };
-        const auto isFilled = [this] (std::size_t rowStep) { return this->song.cellIsOn(this->layerIndex, rowStep); };
+        const auto cellAt = [this, row] (std::size_t rowStep) { return cellBounds (row, rowStep).reduced (2.0f); };
+        const auto isFilled = [this, row] (std::size_t rowStep) {
+            const auto& other = song.layers[layerIndex].steps[rowStep];
+            return other.enabled && other.note.has_value() && 11 - *other.note % 12 == static_cast<int> (row);
+        };
 
         paintGateBar (g, layer, noteStep, colour, cellAt, isFilled);
     }
@@ -93,7 +96,7 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
                 else
                 {
                     const int octave = s.note.value_or (60) / 12;
-                    s.note = static_cast<size_t> (octave) * 12 + (11 - row);
+                    s.note = octave * 12 + (11 - static_cast<int> (row));
                     s.enabled = true;
                 }
                 repaint();
