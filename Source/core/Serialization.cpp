@@ -86,7 +86,7 @@ void from_json (const json& j, Step& step)
         }
     }
     else if (j.contains ("note") && ! j["note"].is_null())
-        step.notes[0] = j["notes"].get<int>();
+        step.notes[0] = j["note"].get<int>();
 }
 
 } // namespace strata

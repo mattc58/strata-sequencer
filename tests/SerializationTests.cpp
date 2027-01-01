@@ -59,3 +59,14 @@ TEST_CASE ("a song survives save and load", "[serialization]")
         }
     }
 }
+
+TEST_CASE ("a step saved before polyphony still loads", "[serialization]")
+{
+    const auto step = nlohmann::json::parse (R"({ "enabled": true, "note": 60, "gateInSteps": 2.0 })")
+                          .get<strata::Step>();
+
+    CHECK (step.enabled);
+    CHECK (step.notes[0] == 60);
+    CHECK (! step.notes[1].has_value());
+    CHECK (step.gateInSteps == 2.0);
+}
