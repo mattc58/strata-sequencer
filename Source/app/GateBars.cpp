@@ -11,7 +11,7 @@ void paintGateBar (juce::Graphics& g, const Layer& layer, std::size_t noteStep, 
 {
     const auto& note = layer.steps[noteStep];
     const auto gate = note.gateInSteps;
-    if (! note.enabled || ! note.note.has_value() || juce::exactlyEqual (gate, 1.0))
+    if (! note.enabled || ! note.notes[0].has_value() || juce::exactlyEqual (gate, 1.0))
         return;
 
     // One piece of the bar per cell the note reaches, wrapping at the end of
@@ -19,7 +19,7 @@ void paintGateBar (juce::Graphics& g, const Layer& layer, std::size_t noteStep, 
     for (std::size_t offset = 0; offset < layer.lengthInSteps && static_cast<double> (offset) < gate; ++offset)
     {
         const auto current = (noteStep + offset) % layer.lengthInSteps;
-        if (offset > 0 && isFilled (current) && layer.steps[current].note.has_value())
+        if (offset > 0 && isFilled (current) && layer.steps[current].notes[0].has_value())
             break;
 
         const auto cell = cellAt (current);

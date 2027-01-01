@@ -9,7 +9,7 @@ namespace strata
 
 void showNoteMenu (Song& song, std::size_t layerIndex, std::size_t step, std::function<void()> onChange)
 {
-    const auto currentNote = song.layers[layerIndex].steps[step].note;
+    const auto currentNote = song.layers[layerIndex].steps[step].notes[0];
     const auto currentGate = song.layers[layerIndex].steps[step].gateInSteps;
 
     // show the note selector, item IDs are 1 + the pitch class (C = 0)
@@ -37,9 +37,9 @@ void showNoteMenu (Song& song, std::size_t layerIndex, std::size_t step, std::fu
     noteSelector.addSubMenu ("Gate length", gateSelector, currentNote.has_value());
 
     auto options = juce::PopupMenu::Options();
-    if (song.layers[layerIndex].steps[step].note.has_value())
+    if (song.layers[layerIndex].steps[step].notes[0].has_value())
     {
-        auto selectedNoteIndex = (song.layers[layerIndex].steps[step].note.value() % 12) + 1;
+        auto selectedNoteIndex = (song.layers[layerIndex].steps[step].notes[0].value() % 12) + 1;
         options = options.withInitiallySelectedItem (selectedNoteIndex);
     }
 
@@ -49,7 +49,7 @@ void showNoteMenu (Song& song, std::size_t layerIndex, std::size_t step, std::fu
 
         auto& s = song.layers[layerIndex].steps[step];
         if (result == -1)
-            s.note = std::nullopt;
+            s.notes[0] = std::nullopt;
         else
         {
             std::optional<int> newNote;
@@ -86,7 +86,7 @@ void showNoteMenu (Song& song, std::size_t layerIndex, std::size_t step, std::fu
                 }
             }
 
-            s.note = newNote;
+            s.notes[0] = newNote;
             if (turnOnCell)
                 s.enabled = true;
         }

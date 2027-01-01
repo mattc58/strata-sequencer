@@ -148,7 +148,7 @@ void LayerGrid::paint (juce::Graphics& g)
         {
             const auto cell = cellBounds (row, step);
             const bool on = song.cellIsOn (layerIndex, step);
-            const std::optional<int> note = song.layers[layerIndex].steps[step].note;
+            const std::optional<int> note = song.layers[layerIndex].steps[step].notes[0];
             const auto noteName = note.has_value() ? juce::MidiMessage::getMidiNoteName (*note, true,
                                                                                          true, 4)
                                                    : "";

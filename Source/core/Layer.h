@@ -6,6 +6,7 @@
 
 #include "core/Types.h"
 
+#include <array>
 #include <cstddef>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -28,7 +29,8 @@ enum class LayerModeKind
 struct Step
 {
     bool enabled = false;
-    std::optional<int> note;
+    static constexpr std::size_t maxNotes = 16;
+    std::array<std::optional<int>, maxNotes> notes {};
     double gateInSteps = 0.5;
 };
 

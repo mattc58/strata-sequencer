@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <vector>
 
 namespace strata
 {
@@ -58,9 +59,13 @@ void from_json (const json& j, Layer& layer)
 
 void to_json (json& j, const Step& step)
 {
+    auto notes = json::array();
+    for (const auto& slot : step.notes)
+        if (slot.has_value())
+            notes.push_back (*slot);
     j = json {
         { "enabled", step.enabled },
-        { "note", step.note },
+        { "notes", notes },
         { "gateInSteps", step.gateInSteps }
     };
 }
@@ -68,11 +73,20 @@ void to_json (json& j, const Step& step)
 void from_json (const json& j, Step& step)
 {
     j.at ("enabled").get_to (step.enabled);
-    if (j.contains ("note") && ! j["note"].is_null())
-        step.note = j["note"].get<int>();
-    else
-        step.note = std::nullopt;
     step.gateInSteps = j.value ("gateInSteps", step.gateInSteps);
+
+    if (j.contains("notes"))
+    {
+        std::size_t i = 0;
+        for (const auto& note : j["notes"])
+        {
+            if (i == Step::maxNotes)
+                break;
+            step.notes[i++] = note.get<int>();
+        }
+    }
+    else if (j.contains ("note") && ! j["note"].is_null())
+        step.notes[0] = j["note"].get<int>();
 }
 
 } // namespace strata

@@ -32,7 +32,7 @@ void NoteGrid::paint (juce::Graphics& g)
         for (std::size_t step = 0; step < layer.lengthInSteps; ++step)
         {
             const auto& s = layer.steps[static_cast<std::size_t> (step)];
-            const bool hasNote = s.note.has_value() && *s.note % 12 == pitchClass;
+            const bool hasNote = s.notes[0].has_value() && *s.notes[0] % 12 == pitchClass;
             const auto cell = cellBounds (row, step).reduced (2.0f);
 
             const auto fill = hasNote ? colour.withAlpha (s.enabled ? 1.0f : 0.35f)
@@ -43,7 +43,7 @@ void NoteGrid::paint (juce::Graphics& g)
             if (hasNote)
             {
                 g.setColour (fill.contrasting());
-                g.drawText (juce::MidiMessage::getMidiNoteName (*s.note, true, true, 4), cell, juce::Justification::centred);
+                g.drawText (juce::MidiMessage::getMidiNoteName (*s.notes[0], true, true, 4), cell, juce::Justification::centred);
             }
 
             if (playheadStep && *playheadStep % layer.lengthInSteps == step)
@@ -58,15 +58,15 @@ void NoteGrid::paint (juce::Graphics& g)
     {
         const auto& s = layer.steps[static_cast<std::size_t> (noteStep)];
 
-        if (! s.note.has_value())
+        if (! s.notes[0].has_value())
             continue;
 
-        const auto row = 11 - (static_cast<std::size_t> (s.note.value()) % 12);
+        const auto row = 11 - (static_cast<std::size_t> (s.notes[0].value()) % 12);
 
         const auto cellAt = [this, row] (std::size_t rowStep) { return cellBounds (row, rowStep).reduced (2.0f); };
         const auto isFilled = [this, row] (std::size_t rowStep) {
             const auto& other = song.layers[layerIndex].steps[rowStep];
-            return other.enabled && other.note.has_value() && 11 - *other.note % 12 == static_cast<int> (row);
+            return other.enabled && other.notes[0].has_value() && 11 - *other.notes[0] % 12 == static_cast<int> (row);
         };
 
         paintGateBar (g, layer, noteStep, colour, cellAt, isFilled);
@@ -82,7 +82,7 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
             if (cellBounds (row, step).contains (e.position))
             {
                 auto& s = layer.steps[step];
-                const bool isLit = s.note.has_value() && *s.note % 12 == 11 - static_cast<int> (row);
+                const bool isLit = s.notes[0].has_value() && *s.notes[0] % 12 == 11 - static_cast<int> (row);
 
                 if (e.mods.isPopupMenu())
                 {
@@ -95,8 +95,8 @@ void NoteGrid::mouseDown (const juce::MouseEvent& e)
                 }
                 else
                 {
-                    const int octave = s.note.value_or (60) / 12;
-                    s.note = octave * 12 + (11 - static_cast<int> (row));
+                    const int octave = s.notes[0].value_or (60) / 12;
+                    s.notes[0] = octave * 12 + (11 - static_cast<int> (row));
                     s.enabled = true;
                 }
                 repaint();
