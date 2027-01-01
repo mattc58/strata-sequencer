@@ -23,7 +23,8 @@ TEST_CASE ("a song survives save and load", "[serialization]")
     bass.steps[0] = { true, 60 };
     bass.steps[1] = { true, {} }; // enabled, but no note picked
     bass.steps[2] = { false, 0 };           // MIDI note 0 is a real note, not "empty"
-    bass.steps[3] = { true, 60, 3 }; // 3-step gate length
+    bass.steps[3] = { true, { 60 }, 3 }; // 3-step gate length
+    bass.steps[4] = { true, { 48, 52, 55, 60 } }; // chord
 
     strata::Song song;
     song.bpm = 97.5;
@@ -54,8 +55,8 @@ TEST_CASE ("a song survives save and load", "[serialization]")
         {
             CAPTURE (s);
             CHECK (after.steps[s].enabled == before.steps[s].enabled);
-            CHECK (after.steps[s].notes[0] == before.steps[s].notes[0]);
             CHECK (after.steps[s].gateInSteps == before.steps[s].gateInSteps);
+            CHECK (after.steps[s].notes == before.steps[s].notes);
         }
     }
 }
