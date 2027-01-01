@@ -60,7 +60,7 @@ void to_json (json& j, const Step& step)
 {
     j = json {
         { "enabled", step.enabled },
-        { "note", step.note },
+        { "note", step.notes[0] },
         { "gateInSteps", step.gateInSteps }
     };
 }
@@ -69,9 +69,9 @@ void from_json (const json& j, Step& step)
 {
     j.at ("enabled").get_to (step.enabled);
     if (j.contains ("note") && ! j["note"].is_null())
-        step.note = j["note"].get<int>();
+        step.notes[0] = j["note"].get<int>();
     else
-        step.note = std::nullopt;
+        step.notes[0] = std::nullopt;
     step.gateInSteps = j.value ("gateInSteps", step.gateInSteps);
 }
 
