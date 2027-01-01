@@ -6,7 +6,7 @@ TEST_CASE ("render starts a note on its step", "[render]")
 {
     strata::Song song;
     song.layers.emplace_back();
-    song.layers[0].steps[1] = { true, 60 }; // second step, tick 240
+    song.layers[0].steps[1] = { true, { 60 } }; // second step, tick 240
 
     strata::Sequencer sequencer;
     std::vector<strata::ScheduledEvent> out;
@@ -29,7 +29,7 @@ TEST_CASE ("a step on the boundary of two ranges plays once", "[render]")
 {
     strata::Song song;
     song.layers.emplace_back();
-    song.layers[0].steps[1] = { true, 60 };
+    song.layers[0].steps[1] = { true, { 60 } };
 
     strata::Sequencer sequencer;
     std::vector<strata::ScheduledEvent> out;
@@ -81,7 +81,7 @@ TEST_CASE ("allNotesOff stops whatever is still sounding", "[render]")
 {
     strata::Song song;
     song.layers.emplace_back();
-    song.layers[0].steps[1] = { true, 60 };
+    song.layers[0].steps[1] = { true, { 60 } };
 
     strata::Sequencer sequencer;
     std::vector<strata::ScheduledEvent> out;
@@ -102,8 +102,8 @@ TEST_CASE ("repeating a held note stops it first", "[render]")
 {
     strata::Song song;
     song.layers.emplace_back();
-    song.layers[0].steps[1] = { true, 60, 2.5 };
-    song.layers[0].steps[2] = { true, 60, 1.0 };
+    song.layers[0].steps[1] = { true, { 60 }, 2.5 };
+    song.layers[0].steps[2] = { true, { 60 }, 1.0 };
 
     strata::Sequencer sequencer;
     std::vector<strata::ScheduledEvent> out;

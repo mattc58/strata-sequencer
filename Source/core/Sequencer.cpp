@@ -61,7 +61,7 @@ void Sequencer::render (const Song& song, TickRange tickRange, std::vector<Sched
                     // keep the note for the eventual off note
                     auto stepOff = std::max<Tick> (1, std::llround (layer.steps[step].gateInSteps * layer.ticksPerStep));
                     auto noteOff = MidiEvent::noteOff (tick + stepOff,
-                                                       layer.destination.channel, layer.steps[step].notes[0].value());
+                                                       layer.destination.channel, note);
                     ScheduledEvent scheduledNoteOff = { layerIndex, noteOff };
                     pendingOffNotes.push_back (scheduledNoteOff);
                 }
